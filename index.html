@@ -3,46 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Selected Work — Riley Inks</title>
-<meta name="description" content="Interactive case studies in learning engineering, systems, and measurement.">
-<meta name="robots" content="noindex">
+<title>Work — Riley Inks</title>
+<meta name="description" content="Interactive case studies in learning engineering: function design, measurement, leadership development, and technical training at industrial scale.">
 <link rel="stylesheet" href="assets/tokens.css">
+
+<!-- Font matches rileyinks.com. This page is a site page, so the
+     zero-dependency rule for the interactive pieces does not apply here. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+
 <style>
-  body { display: grid; place-items: center; min-height: 100dvh; }
-  .idx { width: 100%; max-width: 640px; padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 2rem); }
-  .idx h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; margin-bottom: var(--s-3); }
-  .idx > p { color: var(--ink-soft); margin-bottom: var(--s-7); }
-  .piece {
-    display: block; padding: var(--s-5) var(--s-6); background: var(--surface-2);
-    border: 1px solid var(--line-strong); border-radius: var(--r-md); text-decoration: none;
-    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav__inner { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+  .nav__brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .nav__links { display: flex; gap: clamp(0.9rem, 2.5vw, 1.75rem); flex-wrap: wrap; }
+  .nav__links a { font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; }
+  .nav__links a:hover { color: var(--ink); }
+  .nav__links a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+
+  .page { max-width: 1240px; margin-inline: auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 2.5rem) clamp(3rem, 8vw, 5rem); }
+  .page__head { max-width: 62ch; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .page__head h1 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -0.03em; margin-bottom: 0; }
+  .page__head p { color: var(--ink-soft); font-size: var(--fs-lead); margin: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    align-items: stretch;
   }
-  .piece:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .piece .tag { display: block; font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em;
-                text-transform: uppercase; color: var(--accent-text); margin-bottom: var(--s-2); }
-  .piece .t { display: block; font-size: var(--fs-h3); font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-  .piece .d { display: block; font-size: var(--fs-small); color: var(--ink-soft); margin-top: var(--s-3); line-height: 1.55; }
-  .idx footer { margin-top: var(--s-7); font-size: var(--fs-small); color: var(--ink-mute); }
+
+  .card {
+    display: flex; flex-direction: column;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--surface-2);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  a.card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+  .card .tag {
+    font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: var(--s-4);
+  }
+  .card h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem); line-height: 1.18;
+    letter-spacing: -0.022em; color: var(--ink); margin: 0 0 var(--s-4);
+  }
+  .card h2 em { font-style: normal; color: var(--accent); }
+  .card p { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; margin: 0 0 var(--s-5); }
+
+  .card .go {
+    margin-top: auto;
+    display: inline-flex; align-items: center; gap: 0.5em;
+    font-size: var(--fs-small); font-weight: 700; color: var(--accent-text);
+  }
+  a.card:hover .go { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* In-development cards: same family, visibly not yet open */
+  .card--soon { background: var(--surface); border-style: dashed; border-width: 2px; }
+  .card--soon h2, .card--soon h2 em { color: var(--ink-soft); }
+  .card--soon .soon-chip {
+    margin-top: auto;
+    align-self: flex-start;
+    font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-mute);
+    border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+    padding: 0.35em 0.9em;
+  }
+
+  .foot { margin-top: clamp(2.5rem, 6vw, 4rem); font-size: var(--fs-small); color: var(--ink-mute); }
+  .foot a { color: var(--accent-text); }
 </style>
 </head>
 <body>
-  <main class="idx">
-    <h1>Selected Work</h1>
-    <p>Interactive case studies. Each one lives in the medium the work lived in.</p>
 
-    <a class="piece" href="piece-1-learning-engineering-function/">
-      <span class="tag">Interactive case study</span>
-      <span class="t">Instructional Design to Learning Engineering</span>
-      <span class="d">
+<nav class="nav" aria-label="Site">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" href="https://www.rileyinks.com/">Riley Inks</a>
+    <div class="nav__links">
+      <a href="https://www.rileyinks.com/">Home</a>
+      <a href="./" aria-current="page">Work</a>
+      <a href="https://www.rileyinks.com/writing">Writing</a>
+      <a href="https://www.rileyinks.com/resume">Resume</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <header class="page__head">
+    <h1>Selected Work</h1>
+  </header>
+
+  <div class="grid">
+
+    <a class="card" href="piece-1-learning-engineering-function/">
+      <span class="tag">Interactive role and function</span>
+      <h2>Building a <em>Learning Function</em></h2>
+      <p>
         In 21 months, an instructional design team became a learning engineering
         function: an operating system of intake, capacity, governance, and
         measurement that proved $50M+ of impact in the language of the business.
-      </span>
+      </p>
+      <span class="go">Explore Learning Engineering →</span>
     </a>
 
-    <footer>
-      <a href="https://rileyinks.com">rileyinks.com</a>
-    </footer>
-  </main>
+    <div class="card card--soon">
+      <span class="tag">Interactive dashboard</span>
+      <h2>Cost Avoidance Is Not <em>ROI</em></h2>
+      <p>
+        Most training evaluation quietly conflates the two. The measurement
+        instrument behind the $50M+ figure, with methodology visible and
+        attribution adjustable, so the arithmetic can be inspected. Fully
+        illustrative figures; no confidential information.
+      </p>
+      <span class="soon-chip">In development</span>
+    </div>
+
+    <div class="card card--soon">
+      <span class="tag">Presentation deck</span>
+      <h2>Designing a <em>Leadership Program</em></h2>
+      <p>
+        A leadership program built as infrastructure rather than an event: needs
+        analysis through design, instructor enablement, and rollout, measured to
+        behavior change. Including the moment the numbers got worse because the
+        reporting got better.
+      </p>
+      <span class="soon-chip">In development</span>
+    </div>
+
+    <div class="card card--soon">
+      <span class="tag">E-learning module</span>
+      <h2>Company-Wide <em>Online Course</em></h2>
+      <p>
+        Designing a mandatory course for an entire organization, where the hard
+        problems are not instructional. They are stakeholder alignment, honest
+        assessment, and respect for the learner's time.
+      </p>
+      <span class="soon-chip">In development</span>
+    </div>
+
+    <div class="card card--soon">
+      <span class="tag">Interactive walkthrough</span>
+      <h2>Hire to <em>Autonomous Competence</em></h2>
+      <p>
+        Moving technicians onto industrial robotics safely, through a pathway
+        where assessment is the gate rather than the afterthought. Certification
+        means demonstrated performance under real conditions, or it means
+        nothing.
+      </p>
+      <span class="soon-chip">In development</span>
+    </div>
+
+  </div>
+
+  <p class="foot">
+    Every visual in these pieces is drawn from scratch, and published figures are
+    limited to those already public. <a href="https://www.rileyinks.com/">rileyinks.com</a>
+  </p>
+</main>
+
 </body>
 </html>
