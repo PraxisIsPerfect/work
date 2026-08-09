@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructional Design to Learning Engineering — Riley Inks</title>
+<meta name="description" content="How an instructional design team became a learning engineering function in 21 months: intake, capacity, governance, and measurement at industrial scale.">
+<meta name="author" content="Riley Inks">
+<meta property="og:title" content="Instructional Design to Learning Engineering">
+<meta property="og:description" content="An operating system of intake, capacity, governance, and measurement that proved $50M+ of impact in the language of the business.">
+<meta property="og:type" content="article">
+
+<link rel="stylesheet" href="../assets/tokens.css">
+
+<!-- Optional: uncomment to match rileyinks.com typography exactly.
+     This is the only external request in the piece; the build spec
+     asks for zero dependencies, so it ships commented out.
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+-->
+
+<style>
+/* ============================================================
+   Piece 1: stepped systems console.
+
+   Type discipline: ONE family. All-caps letterspacing is
+   reserved for the section numerals in the top bar and the
+   "illustrative" badge. Everything else is sentence case.
+   ============================================================ */
+
+:root {
+  --hud-h: 92px;
+  --pilot-h: 76px;
+  --col: 64ch;
+  --col-wide: 1060px;
+}
+
+body {
+  padding-top: var(--hud-h);
+  padding-bottom: var(--pilot-h);
+  font-family: var(--font-sans);
+}
+.no-js body { padding-top: 0; padding-bottom: 0; }
+
+/* ============================================================
+   HUD
+   ============================================================ */
+
+.hud {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--hud-h);
+  background: rgba(241, 241, 239, 0.9);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.no-js .hud { position: static; height: auto; backdrop-filter: none; }
+.hud__inner { height: 100%; display: flex; align-items: center; gap: clamp(1rem, 4vw, 3rem); }
+
+.hud__brand { display: grid; gap: 1px; flex: none; text-decoration: none; }
+.hud__brand b { font-size: var(--fs-small); letter-spacing: -0.01em; color: var(--ink); }
+.hud__brand span { font-size: var(--fs-small); color: var(--ink-mute); }
+
+.steps {
+  display: flex; align-items: center; gap: 0.35rem;
+  margin-left: auto; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+}
+.steps::-webkit-scrollbar { display: none; }
+
+.step {
+  position: relative;
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.85rem; border-radius: var(--r-pill);
+  color: var(--ink-mute); text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease);
+}
+.step b { font-size: var(--fs-small); font-weight: 700; letter-spacing: -0.005em; }
+.step:hover { color: var(--ink); background: rgba(26,26,26,0.045); }
+
+/* Current section: unmistakable */
+.step[aria-current="step"] {
+  color: #FFFFFF; background: var(--accent-deep); border-color: var(--accent-deep);
+}
+
+/* Visited: a quiet check, no lock, no enforcement */
+.step[data-visited="true"]:not([aria-current="step"]) { color: var(--ink-soft); }
+.step[data-visited="true"]:not([aria-current="step"])::after {
+  content: "";
+  width: 5px; height: 9px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg) translate(-1px, -1px);
+  margin-left: 0.15rem;
+}
+
+.hud__progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+.hud__progress i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width var(--dur) var(--ease); }
+
+/* ============================================================
+   Deck and screens
+   ============================================================ */
+
+.screen {
+  padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(2.5rem, 6vw, 4.5rem);
+  min-height: calc(100dvh - var(--hud-h) - var(--pilot-h));
+}
+.js .screen { display: none; }
+.js .screen.is-active { display: block; }
+
+@keyframes screen-in-fwd  { from { opacity: 0; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes screen-in-back { from { opacity: 0; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: none; } }
+.js .screen.is-active { animation: screen-in-fwd 440ms var(--ease) both; }
+.js .deck[data-dir="back"] .screen.is-active { animation-name: screen-in-back; }
+
+.js .screen.is-active .stagger { animation: stagger-in 500ms var(--ease) both; }
+@keyframes stagger-in { from { opacity: 0; transform: translate3d(0, 13px, 0); } to { opacity: 1; transform: none; } }
+.js .screen.is-active .stagger:nth-child(1) { animation-delay: 40ms; }
+.js .screen.is-active .stagger:nth-child(2) { animation-delay: 100ms; }
+.js .screen.is-active .stagger:nth-child(3) { animation-delay: 155ms; }
+.js .screen.is-active .stagger:nth-child(4) { animation-delay: 205ms; }
+.js .screen.is-active .stagger:nth-child(5) { animation-delay: 250ms; }
+.js .screen.is-active .stagger:nth-child(n+6) { animation-delay: 290ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .screen.is-active, .js .screen.is-active .stagger { animation: none !important; opacity: 1; transform: none; }
+}
+
+/* Screen head: one small line, sentence case, then the title */
+.screen__head { margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem); }
+.screen__title { font-size: clamp(2rem, 4.6vw, 3.1rem); letter-spacing: -0.032em; margin-bottom: var(--s-4); text-wrap: balance; color: var(--accent); }
+.screen__sub { font-size: var(--fs-lead); color: var(--ink-soft); max-width: 56ch; margin: 0; line-height: 1.5; }
+
+/* Sentence-case subsection headings: the structure you can scan */
+.sub {
+  font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.012em;
+  margin: 0 0 var(--s-4); padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.sub:first-child { padding-top: 0; border-top: 0; }
+
+/* ------------------------------------------------------------
+   Linear flow: one column, top to bottom.
+   ------------------------------------------------------------ */
+
+.flow { display: grid; justify-items: start; }
+.flow > * { max-width: var(--col); width: 100%; }
+.flow > .screen__head,
+.flow > .figure,
+.flow > .req-wall,
+.flow > .ph,
+.flow > .endmatter { max-width: var(--col-wide); }
+
+/* ============================================================
+   Pilot
+   ============================================================ */
+
+.pilot {
+  position: fixed; inset: auto 0 0 0; z-index: 50; height: var(--pilot-h);
+  background: rgba(250, 250, 248, 0.94);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-top: 1px solid var(--line);
+}
+.no-js .pilot { display: none; }
+.pilot__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+
+.navbtn {
+  appearance: none; font: inherit; font-weight: 700; cursor: pointer;
+  border-radius: var(--r-pill); padding: 0.7em 1.35em;
+  display: inline-flex; align-items: center; gap: 0.6em; text-decoration: none;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.navbtn svg { flex: none; }
+.navbtn--ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--ink-soft); }
+.navbtn--ghost:hover:not(:disabled) { border-color: var(--ink-mute); color: var(--ink); }
+.navbtn--solid { background: var(--ink); border: 1px solid var(--ink); color: var(--surface); }
+.navbtn--solid:hover:not(:disabled) { background: var(--accent-deep); border-color: var(--accent-deep); transform: translateX(2px); }
+.navbtn:disabled { opacity: 0.32; cursor: default; }
+
+.pilot__meta { text-align: center; line-height: 1.35; font-size: var(--fs-small); color: var(--ink-mute); }
+.pilot__meta b { display: block; color: var(--ink); font-weight: 700; }
+
+.navbtn__label { display: inline; }
+@media (max-width: 560px) { .navbtn__label { display: none; } .navbtn { padding: 0.7em 0.95em; } }
+
+/* ============================================================
+   Opening screen
+   ============================================================ */
+
+.opener__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.opener__eyebrow { font-size: var(--fs-small); color: var(--ink-mute); margin: 0 0 var(--s-4); }
+.opener__title { font-size: clamp(2.1rem, 5.2vw, 3.7rem); letter-spacing: -0.035em; margin-bottom: var(--s-5); text-wrap: balance; }
+.opener__title em { font-style: normal; color: var(--accent); }
+.thesis { font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.58; max-width: 48ch; margin-bottom: var(--s-6); }
+.opener .chips { margin-bottom: var(--s-6); }
+
+.contents { list-style: none; margin: var(--s-6) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents a {
+  display: grid; grid-template-columns: 2.2rem 1fr auto; gap: var(--s-4); align-items: baseline;
+  padding: var(--s-4) var(--s-2); text-decoration: none; color: var(--ink);
+  transition: background var(--dur-fast) var(--ease), padding-left var(--dur-fast) var(--ease);
+}
+.contents a:hover { background: var(--surface); padding-left: var(--s-4); }
+.contents i { font-style: normal; font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.contents b { font-weight: 700; font-size: var(--fs-body); }
+.contents span { font-size: var(--fs-small); color: var(--ink-mute); }
+
+/* ============================================================
+   Prose components
+   ============================================================ */
+
+.beat { margin-bottom: var(--s-6); }
+.beat--lead p { font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.56; }
+
+.aside-note {
+  margin: 0 0 var(--s-6); padding-left: var(--s-5); border-left: 2px solid var(--accent-line);
+  font-size: var(--fs-small); color: var(--ink-soft); font-style: italic; line-height: 1.6;
+}
+
+/* Pull statement: sans, set large and tight. No second family. */
+.pull { margin: 0 0 var(--s-6); padding: var(--s-5) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pull p {
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 700;
+  line-height: 1.26; letter-spacing: -0.028em; max-width: 26ch; margin: 0; text-wrap: balance;
+}
+
+.handoff {
+  margin: 0 0 var(--s-6); padding: var(--s-4) var(--s-5);
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 2px solid var(--accent); border-radius: var(--r-md);
+}
+.handoff .k { display: block; font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); margin-bottom: var(--s-2); }
+.handoff p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; line-height: 1.55; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-6); }
+.card { padding: var(--s-4) var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.card__k { font-size: var(--fs-small); font-weight: 700; color: var(--ink); margin: 0 0 var(--s-2); }
+.card p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; line-height: 1.52; }
+
+.chain { display: grid; gap: var(--s-3); margin: 0 0 var(--s-6); counter-reset: chain; padding: 0; }
+.chain li {
+  list-style: none; display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: start;
+  padding: var(--s-4) var(--s-5); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-md); font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.52;
+}
+.chain li::before {
+  counter-increment: chain; content: counter(chain);
+  font-size: var(--fs-micro); font-weight: 700; color: var(--accent-text); background: var(--accent-tint);
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+}
+.chain li b { color: var(--ink); }
+
+/* ============================================================
+   The request wall + triage interaction (screen 01)
+   ============================================================ */
+
+.req-wall { margin: 0 0 var(--s-6); }
+.req-wall__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--s-2) var(--s-5); padding-bottom: var(--s-3); margin-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line-strong);
+}
+.req-wall__head h3 { font-size: var(--fs-h3); margin: 0; }
+.req-wall__head .meta { font-size: var(--fs-small); color: var(--ink-mute); margin: 0; }
+
+/* Grid on the left, live response pinned on the right, so the panel
+   is in peripheral vision when it changes. */
+.req-wall__body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start;
+}
+.req-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: var(--s-3); list-style: none; margin: 0; padding: 0;
+}
+
+.req {
+  position: relative; width: 100%; text-align: left; font: inherit;
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 6px);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); box-shadow: var(--shadow-sm);
+  display: block;
+}
+button.req { cursor: pointer; appearance: none; }
+button.req:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+.req::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--accent); border-radius: var(--r-sm) 0 0 var(--r-sm); opacity: 0.55;
+}
+.req[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); }
+.req[aria-pressed="true"]::before { opacity: 1; }
+
+.req__from { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); margin-bottom: var(--s-2); }
+.req__ask { display: block; font-size: var(--fs-small); color: var(--ink); line-height: 1.42; }
+.req__urgent {
+  font-size: var(--fs-micro); font-weight: 700; color: var(--danger);
+  background: var(--danger-tint); border-radius: var(--r-pill); padding: 0.1em 0.55em;
+}
+.req--hot::before { background: var(--danger); opacity: 0.75; }
+.req--more {
+  display: grid; place-items: center; text-align: center;
+  background: transparent; border-style: dashed; box-shadow: none;
+  color: var(--ink-mute); font-size: var(--fs-small); font-style: italic;
+}
+.req--more::before { display: none; }
+
+.triage {
+  padding: var(--s-5); background: var(--slate); border-radius: var(--r-md); color: #E6EDF2;
+  position: sticky; top: calc(var(--hud-h) + 1.5rem);
+}
+.no-js .triage { position: static; }
+.triage__label {
+  font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #8FB3C9; margin: 0 0 var(--s-2);
+}
+.triage__pick { font-size: var(--fs-body); font-weight: 700; color: #FFFFFF; margin: 0 0 var(--s-3); line-height: 1.3; }
+.triage__case { font-size: var(--fs-small); color: #D3E0E9; margin: 0 0 var(--s-4); line-height: 1.55; }
+.triage__closer {
+  font-size: var(--fs-small); color: #E6EDF2; margin: 0; line-height: 1.6;
+  padding-top: var(--s-4); border-top: 1px solid rgba(255,255,255,0.16);
+}
+.triage__closer b { color: #FFFFFF; }
+
+@media (max-width: 900px) {
+  .req-wall__body { grid-template-columns: 1fr; }
+  .triage { position: static; }
+}
+
+/* ============================================================
+   The questions (screen 01)
+   ============================================================ */
+
+/* The five questions, as a wheel rather than a second list */
+.wheel-wrap {
+  display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center;
+}
+.wheel { max-width: 340px; }
+.wheel-seg path {
+  fill: var(--surface); stroke: var(--surface-2); stroke-width: 3;
+  transition: fill var(--dur-fast) var(--ease);
+}
+.wheel-seg { cursor: pointer; }
+.wheel-seg text {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  fill: var(--ink-soft); pointer-events: none;
+  transition: fill var(--dur-fast) var(--ease);
+}
+.wheel-seg:hover path { fill: var(--accent-tint); }
+.wheel-seg[aria-selected="true"] path { fill: var(--accent-deep); }
+.wheel-seg[aria-selected="true"] text { fill: #FFFFFF; }
+.wheel-seg:focus-visible { outline: none; }
+.wheel-seg:focus-visible path { stroke: var(--accent); stroke-width: 3; }
+.wheel-hub-n {
+  font-family: var(--font-sans); font-size: 44px; font-weight: 700;
+  fill: var(--accent-text); text-anchor: middle;
+}
+.wheel-hub-s { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); text-anchor: middle; }
+
+.q-panel { align-self: center; }
+.q-panel .tag {
+  display: inline-block; margin-bottom: var(--s-3);
+  font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent-text); background: var(--accent-tint);
+  border-radius: var(--r-pill); padding: 0.25em 0.8em;
+}
+.q-panel .q {
+  display: block; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 700;
+  line-height: 1.28; letter-spacing: -0.022em; color: var(--ink); margin: 0 0 var(--s-3);
+  text-wrap: balance;
+}
+.q-panel .why { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; line-height: 1.55; }
+
+.no-js .wheel-wrap { grid-template-columns: 1fr; }
+.q-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); }
+.q-list li { padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.q-list b { display: block; font-size: var(--fs-small); color: var(--accent-text); margin-bottom: 2px; }
+
+@media (max-width: 720px) {
+  .wheel-wrap { grid-template-columns: 1fr; }
+  .wheel { margin-inline: auto; }
+}
+
+/* Allocation map (screen 02) */
+
+/* Pipeline: automated band vs human band */
+.auto-band rect { stroke-dasharray: 0; }
+.band-note { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); }
+.band-label { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink-soft); }
+.band-dot-auto { fill: var(--accent); }
+.band-dot-human { fill: var(--line-strong); }
+.band-rule { stroke: var(--line); stroke-width: 1; }
+.sync-line { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.dash-line { stroke: var(--line-strong); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+.release-line { stroke: var(--line-strong); stroke-width: 1.5; fill: none; }
+.pipe-node text.s { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); }
+.pipe-node.is-auto rect { fill: var(--accent-tint); stroke: var(--accent-line); }
+.pipe-node.is-auto:hover rect, .pipe-node.is-auto.is-active rect { stroke: var(--accent); }
+
+/* Six Boxes grid: two rows of three, the model's actual shape */
+.sb-cell rect {
+  fill: var(--surface); stroke: var(--line-strong); stroke-width: 1;
+  transition: fill var(--dur-fast) var(--ease), stroke var(--dur-fast) var(--ease);
+}
+.sb-cell { cursor: pointer; }
+.sb-cell text.n { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--ink); }
+.sb-cell text.d { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); }
+.sb-cell:hover rect { stroke: var(--accent); }
+.sb-cell[aria-selected="true"] rect { stroke: var(--accent); stroke-width: 2.5; fill: var(--accent-tint); }
+.sb-cell:focus-visible { outline: none; }
+.sb-cell:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.sb-cell--training rect { fill: var(--accent-tint); }
+.sb-cell--training text.n { fill: var(--accent-text); }
+.sb-rowlabel { font-family: var(--font-sans); font-size: 11px; font-weight: 700; fill: var(--ink-mute); }
+.sb-tag { font-family: var(--font-sans); font-size: 10px; font-weight: 700; fill: var(--accent-text); }
+
+/* Opener: the discipline shift */
+.shift-label { font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; fill: var(--ink-mute); }
+.shift-label--now { fill: var(--accent-text); }
+.shift-seg rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.shift-seg--new rect { fill: var(--accent-tint); stroke: var(--accent); }
+.shift-seg text { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--ink); }
+.shift-seg--new text { fill: var(--accent-text); }
+.shift-sub { font-family: var(--font-sans); font-size: 10px; font-weight: 400; fill: var(--ink-mute); }
+.shift-arrow { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+marker#ah4 path { fill: var(--accent); }
+
+/* ADDIE timeline */
+.tl-axis { stroke: var(--line-strong); stroke-width: 2; }
+.tl-node circle { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 2; transition: fill var(--dur-fast) var(--ease), stroke var(--dur-fast) var(--ease); }
+.tl-node text.num { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink-soft); }
+.tl-node text.nm { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink); }
+.tl-node text.dl { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); }
+.tl-node { cursor: pointer; }
+.tl-node:hover circle { stroke: var(--accent); }
+.tl-node[aria-selected="true"] circle { fill: var(--accent-deep); stroke: var(--accent-deep); }
+.tl-node[aria-selected="true"] text.num { fill: #FFFFFF; }
+.tl-node[aria-selected="true"] text.nm { fill: var(--accent-text); }
+.tl-node:focus-visible { outline: none; }
+.tl-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+.tl-node--done { cursor: default; opacity: 0.5; }
+.tl-node--done circle { stroke-dasharray: 4 3; }
+.tl-node--done:hover circle { stroke: var(--line-strong); }
+/* The gate is not part of ADDIE: dotted ring marks it as inserted. */
+.tl-gate circle { stroke: var(--accent); stroke-dasharray: 3 4; stroke-linecap: round; }
+.tl-gate[aria-selected="true"] circle { stroke-dasharray: 3 4; }
+
+/* Scope boundary diagram */
+.scope-ring { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 7 6; }
+.scope-in rect { fill: var(--surface-2); stroke: var(--accent); stroke-width: 1.5; }
+.scope-in text { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink); }
+.scope-out rect { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
+.scope-out text { font-family: var(--font-sans); font-size: 12px; fill: var(--ink-mute); }
+.scope-sub { font-family: var(--font-sans); font-size: 10px; fill: var(--ink-mute); opacity: 0.85; }
+.scope-label { font-family: var(--font-sans); font-size: 11px; font-weight: 700; fill: var(--ink-mute); }
+.scope-label--in { fill: var(--accent-text); }
+
+/* Performance Chain strip above the grid */
+.chain-node rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.chain-node text { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink-soft); }
+.chain-node--active rect { fill: var(--slate); stroke: var(--slate); }
+.chain-node--active text { fill: #FFFFFF; }
+.chain-tie { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.chain-tie-label { font-family: var(--font-sans); font-size: 11px; fill: var(--accent-text); font-weight: 700; }
+
+.attrib {
+  font-size: var(--fs-micro); color: var(--ink-mute); margin: var(--s-3) 0 0; line-height: 1.5;
+}
+
+.sb-footer {
+  margin-top: var(--s-4); padding: var(--s-4) var(--s-5);
+  border: 1px dashed var(--line-strong); border-radius: var(--r-md); background: var(--bg);
+}
+.sb-footer b { display: block; font-size: var(--fs-small); color: var(--ink); margin-bottom: 2px; }
+.sb-footer p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; line-height: 1.5; }
+
+/* ============================================================
+   Accordions, streams, placeholders
+   ============================================================ */
+
+.decisions { display: grid; gap: var(--s-3); margin: 0 0 var(--s-6); }
+.decisions details { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.decisions summary {
+  cursor: pointer; list-style: none; padding: var(--s-4) var(--s-5); font-weight: 700;
+  font-size: var(--fs-small); display: flex; align-items: center; gap: var(--s-4);
+  transition: background var(--dur-fast) var(--ease);
+}
+.decisions summary::-webkit-details-marker { display: none; }
+.decisions summary::after {
+  content: ""; margin-left: auto; width: 8px; height: 8px;
+  border-right: 2px solid var(--ink-mute); border-bottom: 2px solid var(--ink-mute);
+  transform: rotate(45deg) translateY(-2px); transition: transform var(--dur) var(--ease); flex: none;
+}
+.decisions details[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.decisions summary:hover { background: var(--bg); }
+.decisions summary i { font-style: normal; font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); flex: none; font-variant-numeric: tabular-nums; }
+.decisions .body { padding: 0 var(--s-5) var(--s-5); }
+.decisions .body p { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; margin-bottom: var(--s-4); max-width: none; }
+.decisions .body p:last-child { margin-bottom: 0; }
+
+.streams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-6); list-style: none; padding: 0; }
+.streams li { padding: var(--s-4); border: 1px solid var(--line); border-top: 2px solid var(--accent); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.45; }
+.streams b { display: block; color: var(--ink); margin-bottom: 2px; }
+
+.ph {
+  position: relative; display: grid; place-items: center; text-align: center; padding: var(--s-6);
+  border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--ink-mute);
+  margin-bottom: var(--s-6);
+  background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(26,26,26,0.018) 10px 20px), var(--surface);
+}
+.ph[data-ratio="4-3"]  { aspect-ratio: 4 / 3; }
+.ph[data-ratio="21-9"] { aspect-ratio: 21 / 9; }
+.ph__tag { font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); margin-bottom: var(--s-3); }
+.ph__note { font-size: var(--fs-small); line-height: 1.5; max-width: 40ch; margin: 0; }
+
+/* ============================================================
+   Figures
+   ============================================================ */
+
+.figure {
+  margin: 0 0 var(--s-6); padding: clamp(1rem, 2.4vw, 1.75rem);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-md);
+}
+.figure__head { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: baseline; justify-content: space-between; margin-bottom: var(--s-4); }
+.figure__title { font-size: var(--fs-h3); margin: 0; }
+.figure figcaption { font-size: var(--fs-small); color: var(--ink-mute); line-height: var(--lh-snug); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+
+.toggle { display: inline-flex; padding: 3px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-pill); gap: 2px; }
+.toggle button {
+  appearance: none; border: 0; background: transparent; font: inherit; font-size: var(--fs-small);
+  font-weight: 700; color: var(--ink-mute); padding: 0.4em 1em; border-radius: var(--r-pill); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.toggle button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+.no-js .needs-js { display: none !important; }
+.js .no-js-only { display: none; }
+
+/* One instruction pattern, used everywhere, always ABOVE the thing
+   it describes. Interactions open pre-selected, so the panels below
+   are output only and never carry instructions. */
+.howto {
+  display: flex; gap: 0.5rem; align-items: baseline;
+  font-size: var(--fs-small); color: var(--ink-soft);
+  margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4);
+  background: var(--accent-tint); border-radius: var(--r-sm);
+}
+.howto b { color: var(--accent-text); font-weight: 700; flex: none; }
+
+/* Diagram 1 */
+#state-before { display: none; }
+#pipeline-svg.show-before #state-before { display: block; }
+#pipeline-svg.show-before #state-after { display: none; }
+.pipe-node rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; transition: fill var(--dur-fast) var(--ease), stroke var(--dur-fast) var(--ease); }
+.pipe-node text.n { font-family: var(--font-sans); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.pipe-node text.i { font-family: var(--font-sans); font-size: 11px; font-weight: 700; fill: var(--ink-mute); }
+.pipe-node { cursor: pointer; }
+.pipe-node:hover rect, .pipe-node:focus-visible rect, .pipe-node.is-active rect { fill: var(--accent-tint); stroke: var(--accent); }
+.pipe-node:focus-visible { outline: none; }
+.pipe-node:focus-visible rect { stroke-width: 2.5; }
+.flow-arrow { stroke: var(--line-strong); stroke-width: 1.5; fill: none; }
+.blob { fill: var(--danger-tint); stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.src text { font-family: var(--font-sans); font-size: 12px; fill: var(--ink-soft); }
+.svg-label { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--ink-mute); }
+marker#ah path, marker#ah2 path { fill: var(--line-strong); }
+marker#ah-r path { fill: var(--danger); }
+marker#ah-a path { fill: var(--accent); }
+.src-flow { stroke: var(--danger); }
+
+.node-detail {
+  margin-top: var(--s-4); padding: var(--s-4) var(--s-5); background: var(--bg);
+  border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: var(--r-md); min-height: 5.2em;
+}
+.node-detail h4 { font-size: var(--fs-small); margin: 0 0 var(--s-2); }
+.node-detail p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; line-height: 1.52; max-width: none; }
+
+/* Diagram 2 */
+.model { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; }
+.sliders { display: grid; gap: var(--s-4); }
+.slider label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font-size: var(--fs-small); font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.slider output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent-text); font-size: var(--fs-small); }
+.slider input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; cursor: pointer; }
+.slider .hint { display: block; font-size: var(--fs-micro); color: var(--ink-mute); margin-top: 1px; font-weight: 400; line-height: 1.35; }
+
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
+.stat { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
+.stat dt { font-size: var(--fs-small); color: var(--ink-mute); font-weight: 700; margin-bottom: var(--s-2); }
+.stat dd { margin: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat dd small { font-size: var(--fs-micro); font-weight: 700; color: var(--ink-mute); }
+.stat.is-deficit { border-color: var(--danger); background: var(--danger-tint); }
+.stat.is-deficit dd { color: var(--danger); }
+
+.composition { display: flex; height: 30px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); margin-bottom: var(--s-3); background: var(--bg); }
+.composition i { display: block; transition: width var(--dur) var(--ease); min-width: 0; }
+.composition i.maint { background: var(--slate-soft); }
+.composition i.intake { background: var(--slate); }
+.composition i.net { background: var(--accent); }
+.composition i.over { background: var(--danger); }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); list-style: none; margin: 0 0 var(--s-4); padding: 0; font-size: var(--fs-small); color: var(--ink-soft); }
+.legend li { display: inline-flex; align-items: center; gap: 0.5em; }
+.legend b { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-axis { stroke: var(--line-strong); stroke-width: 1; }
+.chart-tick { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); font-variant-numeric: tabular-nums; }
+.chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-line.is-deficit { stroke: var(--danger); }
+.chart-fill { fill: var(--accent-tint); }
+.chart-fill.is-deficit { fill: var(--danger-tint); }
+#burn-note { fill: var(--ink-mute); }
+#burn-note.is-deficit { fill: var(--danger); }
+
+/* Diagram 3 */
+.tiers { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.25rem); align-items: start; }
+.tierlist { display: grid; gap: var(--s-2); margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+.tierlist button {
+  width: 100%; text-align: left; appearance: none; border: 1px solid var(--line); background: var(--bg);
+  border-radius: var(--r-md); padding: var(--s-3) var(--s-4); font: inherit; cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.tierlist button:hover { border-color: var(--line-strong); }
+.tierlist button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-tint); }
+.tierlist .lv { display: block; font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); }
+.tierlist .nm { display: block; font-size: var(--fs-small); color: var(--ink-soft); }
+
+.tier-shape { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; transition: fill var(--dur-fast) var(--ease), stroke var(--dur-fast) var(--ease); }
+.tier-shape.is-active { fill: var(--accent-tint); stroke: var(--accent); }
+.tier-text { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--ink); }
+.tier-sub { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-mute); }
+
+.tier-panel { padding: var(--s-4) var(--s-5); background: var(--bg); border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: var(--r-md); }
+.tier-panel h4 { font-size: var(--fs-small); margin: 0 0 var(--s-3); }
+.tier-panel dl { margin: 0; display: grid; gap: var(--s-3); }
+.tier-panel dt { font-size: var(--fs-small); color: var(--ink-mute); font-weight: 700; }
+.tier-panel dd { margin: 2px 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+
+/* Closing */
+.generalize { padding: clamp(1.5rem, 4vw, 2.5rem) 0 0; border-top: 1px solid var(--line); margin-bottom: var(--s-6); }
+.generalize .k { font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); margin: 0 0 var(--s-4); }
+.generalize p.big { font-size: clamp(1.45rem, 2.9vw, 2.1rem); font-weight: 700; line-height: 1.24; letter-spacing: -0.03em; max-width: 24ch; margin: 0; text-wrap: balance; }
+
+.endmatter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--s-5); align-items: end; }
+.colophon { font-size: var(--fs-small); color: var(--ink-mute); }
+.colophon p { max-width: 42ch; }
+.nextlink {
+  display: block; padding: var(--s-5); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  text-decoration: none; background: var(--surface-2);
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.nextlink:hover { border-color: var(--accent); transform: translateY(-2px); }
+.nextlink .k { font-size: var(--fs-small); font-weight: 700; color: var(--accent-text); display: block; margin-bottom: var(--s-2); }
+.nextlink .t { font-weight: 700; color: var(--ink); display: block; }
+.nextlink .d { font-size: var(--fs-small); color: var(--ink-mute); display: block; margin-top: var(--s-2); line-height: 1.45; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 1140px) {
+  :root { --hud-h: 82px; }
+  .opener__grid { grid-template-columns: minmax(0, 1fr); }
+  .hud__brand { display: none; }
+  .steps { margin-left: 0; width: 100%; }
+  .step b { display: none; }
+  .step { padding: 0.5rem 0.7rem; }
+  .model { grid-template-columns: 1fr; }
+  .tiers { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  :root { --hud-h: 68px; --pilot-h: 68px; }
+  .figure { padding: var(--s-4); border-radius: var(--r-md); }
+  .readout { grid-template-columns: 1fr; }
+  .req-grid { grid-template-columns: 1fr 1fr; }
+  .req { padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--s-3) + 6px); }
+}
+
+@media print {
+  body { padding: 0; }
+  .hud, .pilot, .toggle, .sliders { display: none !important; }
+  .js .screen { display: block !important; }
+  .figure { break-inside: avoid; box-shadow: none; }
+  .decisions .body { display: block !important; }
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to the case study</a>
+
+<header class="hud">
+  <div class="wrap hud__inner">
+    <a class="hud__brand" href="https://rileyinks.com/work">
+      <b>Riley Inks</b>
+      <span>Selected work</span>
+    </a>
+
+    <nav class="steps" aria-label="Sections">
+      <a class="step" href="#problem" data-goto="1"><b>Problem</b></a>
+      <a class="step" href="#system" data-goto="2"><b>System</b></a>
+      <a class="step" href="#capacity" data-goto="3"><b>Capacity</b></a>
+      <a class="step" href="#leadership" data-goto="4"><b>Leadership</b></a>
+      <a class="step" href="#proof" data-goto="5"><b>Proof</b></a>
+    </nav>
+
+    <div class="hud__progress" aria-hidden="true"><i data-progress></i></div>
+  </div>
+</header>
+
+<main id="main" class="deck wrap" data-dir="fwd">
+
+  <!-- ========== SCREEN 0: OPENING ========== -->
+  <section class="screen opener is-active" id="start" data-step="0" aria-label="Overview">
+    <div class="opener__grid">
+      <div>
+        <p class="opener__eyebrow stagger">Interactive case study · five sections · about 8 minutes</p>
+        <h1 class="opener__title stagger">Instructional Design to <em>Learning Engineering</em></h1>
+        <p class="thesis stagger">
+          In 21 months, an instructional design team became a learning engineering
+          function: with an operating system of intake, capacity, governance, and
+          measurement that proved $50M+ of impact in the language of the business.
+        </p>
+        <ul class="chips stagger">
+          <li class="chip"><b>Role</b> Learning Engineering Leader</li>
+          <li class="chip"><b>Scale</b> 380,000+ training hours · 120,000+ learners</li>
+          <li class="chip"><b>Evaluation</b> Kirkpatrick 1–4 + Phillips L5</li>
+        </ul>
+
+        <ol class="contents stagger">
+          <li><a href="#problem" data-goto="1"><i>01</i><b>Problem</b><span>What the function inherited</span></a></li>
+          <li><a href="#system" data-goto="2"><i>02</i><b>System</b><span>How work entered the team</span></a></li>
+          <li><a href="#capacity" data-goto="3"><i>03</i><b>Capacity</b><span>Turning staffing into arithmetic</span></a></li>
+          <li><a href="#leadership" data-goto="4"><i>04</i><b>Leadership</b><span>Governing a function, not a project</span></a></li>
+          <li><a href="#proof" data-goto="5"><i>05</i><b>Proof</b><span>Measurement, impact, and what generalizes</span></a></li>
+        </ol>
+      </div>
+
+      <figure class="figure stagger" id="fig-shift">
+        <svg viewBox="0 0 520 300" role="img" aria-labelledby="fig0-title fig0-desc">
+          <title id="fig0-title">The shift from instructional design to learning engineering</title>
+          <desc id="fig0-desc">Instructional design allocates capability through one channel: training humans. Learning engineering allocates it through four: train humans, design systems, automate with AI, and consult on performance.</desc>
+
+          <defs>
+            <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <text class="shift-label" x="0" y="14">INSTRUCTIONAL DESIGN</text>
+          <g class="shift-seg">
+            <rect x="0" y="26" width="520" height="62" rx="8"/>
+            <text x="260" y="54" text-anchor="middle">Train humans</text>
+            <text class="shift-sub" x="260" y="72" text-anchor="middle">the only channel</text>
+          </g>
+
+          <path class="shift-arrow" d="M260 96 V 132" marker-end="url(#ah4)"/>
+
+          <text class="shift-label shift-label--now" x="0" y="160">LEARNING ENGINEERING</text>
+          <g class="shift-seg">
+            <rect x="0" y="172" width="127" height="76" rx="8"/>
+            <text x="63" y="202" text-anchor="middle">Train</text>
+            <text x="63" y="220" text-anchor="middle">humans</text>
+          </g>
+          <g class="shift-seg shift-seg--new">
+            <rect x="131" y="172" width="127" height="76" rx="8"/>
+            <text x="194" y="202" text-anchor="middle">Design</text>
+            <text x="194" y="220" text-anchor="middle">systems</text>
+          </g>
+          <g class="shift-seg shift-seg--new">
+            <rect x="262" y="172" width="127" height="76" rx="8"/>
+            <text x="325" y="202" text-anchor="middle">Automate</text>
+            <text x="325" y="220" text-anchor="middle">with AI</text>
+          </g>
+          <g class="shift-seg shift-seg--new">
+            <rect x="393" y="172" width="127" height="76" rx="8"/>
+            <text x="456" y="202" text-anchor="middle">Consult on</text>
+            <text x="456" y="220" text-anchor="middle">performance</text>
+          </g>
+
+          <text class="shift-sub" x="260" y="272" text-anchor="middle">four channels, chosen deliberately</text>
+        </svg>
+
+        <figcaption>
+          The demand did not change. The number of ways to answer it did.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 1: PROBLEM ========== -->
+  <section class="screen" id="problem" data-step="1" aria-labelledby="s1-t">
+    <div class="flow">
+      <header class="screen__head stagger">
+        <h2 class="screen__title" id="s1-t">Problem</h2>
+        <p class="screen__sub">
+          A ramping factory generated training demand faster than any structure
+          could absorb it.
+        </p>
+      </header>
+
+      <div class="beat beat--lead stagger">
+        <p>
+          In November 2022, I joined the training organization at Gigafactory
+          Texas: the largest manufacturing building in North America, hiring at a
+          pace that turned every process into a scaling problem within weeks of its
+          being invented. Training demand arrived from every direction at once, in
+          whatever form the requester had time to write.
+        </p>
+      </div>
+
+      <section class="req-wall stagger" aria-labelledby="reqwall-t">
+        <div class="req-wall__head">
+          <h3 id="reqwall-t">Incoming training requests</h3>
+          <p class="meta">Representative examples, not exhaustive</p>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Pick the request you would build first. There is no scoring and no right answer.</p>
+
+        <div class="req-wall__body">
+        <ul class="req-grid" id="req-grid">
+          <li>
+            <button type="button" class="req req--hot" aria-pressed="false"
+              data-ask="Qualify operators on a line that has existed for a month"
+              data-case="The line is running now. Every shift without qualified operators is a rate and a quality risk at the same time.">
+              <span class="req__from">Production <span class="req__urgent">Urgent</span></span>
+              <span class="req__ask">Qualify operators on a line that has existed for a month</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Documentation for equipment still being commissioned"
+              data-case="Technicians are troubleshooting hardware with no reference. Downtime compounds while they learn it live.">
+              <span class="req__from">Maintenance</span>
+              <span class="req__ask">Documentation for equipment still being commissioned</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req req--hot" aria-pressed="false"
+              data-ask="A course. Scope to be determined."
+              data-case="A senior stakeholder asked directly and the date is already committed. The request has no defined gap, audience, or outcome.">
+              <span class="req__from">Quality <span class="req__urgent">By Friday</span></span>
+              <span class="req__ask">A course. Scope to be determined.</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Train the floor on the quality management system"
+              data-case="If the system is used inconsistently, every downstream quality metric built on it is unreliable.">
+              <span class="req__from">Quality</span>
+              <span class="req__ask">Train the floor on the quality management system</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="A lineside on-the-job training program"
+              data-case="On-the-job training is where most capability is actually built. Left unstructured, it varies by whoever happens to be standing there.">
+              <span class="req__from">Production</span>
+              <span class="req__ask">A lineside on-the-job training program</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="A workstation trainer program"
+              data-case="Trainers are the multiplier. Enable dozens of them and you reach thousands of learners without adding build headcount.">
+              <span class="req__from">Production</span>
+              <span class="req__ask">A workstation trainer program</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="A paint defect identification library"
+              data-case="A defect missed at paint is caught at the end of the line, where correcting it costs several times more.">
+              <span class="req__from">Paint</span>
+              <span class="req__ask">A paint defect identification library</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Body fit training for end of line"
+              data-case="Rework at end of line consumes takt and headcount that were budgeted for output, not for correction.">
+              <span class="req__from">Vehicle Repair</span>
+              <span class="req__ask">Body fit training for end of line</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="The same body fit training, for service centers"
+              data-case="The same defect repaired in the field costs more than it does in the plant, and the customer is the one who sees it.">
+              <span class="req__from">Service</span>
+              <span class="req__ask">The same body fit training, for service centers</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Lead training"
+              data-case="Leads set the working standard on the floor. Their gaps propagate to everyone they direct, every shift.">
+              <span class="req__from">Operations</span>
+              <span class="req__ask">Lead training</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Supervisor training"
+              data-case="Supervisors control escalation, attendance, and adherence to standard work across entire shifts.">
+              <span class="req__from">Operations</span>
+              <span class="req__ask">Supervisor training</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="req" aria-pressed="false"
+              data-ask="Teach the floor the nonconformance tracking application"
+              data-case="Without accurate nonconformance data, none of the measurement later in this case study is trustworthy.">
+              <span class="req__from">Quality</span>
+              <span class="req__ask">Teach the floor the nonconformance tracking application</span>
+            </button>
+          </li>
+          <li class="req req--more">and more, every week</li>
+        </ul>
+
+        <div class="triage" id="triage" role="region" aria-live="polite" aria-label="Triage response">
+          <p class="triage__label">You would build</p>
+          <p class="triage__pick" id="triage-pick">Qualify operators on a line that has existed for a month</p>
+          <p class="triage__case" id="triage-case">The line is running now. Every shift without qualified operators is a rate and a quality risk at the same time.</p>
+          <p class="triage__closer">
+            <b>Every request here has a case that good.</b> Which is exactly why the
+            choice cannot be made on the merits of any single one.
+          </p>
+        </div>
+        </div>
+      </section>
+
+      <h3 class="sub stagger">How the gap compounded</h3>
+
+      <div class="beat stagger">
+        <p>This was an operations problem.</p>
+      </div>
+
+      <ol class="chain stagger">
+        <li><span>With <b>no structured intake</b>, there was no record of what had been asked.</span></li>
+        <li><span>With <b>no record</b>, there was no basis for prioritization: the next project was set by whoever asked most recently.</span></li>
+        <li><span>With <b>no prioritization</b>, the questions the business actually cares about had no answer.</span></li>
+      </ol>
+
+      <h3 class="sub stagger">Five questions a function has to answer</h3>
+
+      <p class="howto needs-js stagger"><b>Try it.</b> Select any wedge to read the question it stands for.</p>
+
+      <div class="wheel-wrap stagger">
+        <svg class="wheel" viewBox="0 0 340 340" id="q-wheel" role="tablist"
+             aria-label="Five questions a function has to answer">
+          <g class="wheel-seg" role="tab" tabindex="0" data-q="1" aria-selected="true" aria-controls="q-panel">
+            <path d="M170.0 30.0 A140 140 0 0 1 303.1 126.7 L240.4 147.1 A74 74 0 0 0 170.0 96.0 Z"/>
+            <text x="232.9" y="88.4" text-anchor="middle">Priority</text>
+          </g>
+          <g class="wheel-seg" role="tab" tabindex="-1" data-q="2" aria-selected="false" aria-controls="q-panel">
+            <path d="M303.1 126.7 A140 140 0 0 1 252.3 283.3 L213.5 229.9 A74 74 0 0 0 240.4 147.1 Z"/>
+            <text x="271.8" y="208.1" text-anchor="middle">Scope</text>
+          </g>
+          <g class="wheel-seg" role="tab" tabindex="-1" data-q="3" aria-selected="false" aria-controls="q-panel">
+            <path d="M252.3 283.3 A140 140 0 0 1 87.7 283.3 L126.5 229.9 A74 74 0 0 0 213.5 229.9 Z"/>
+            <text x="170.0" y="282.0" text-anchor="middle">Systems</text>
+          </g>
+          <g class="wheel-seg" role="tab" tabindex="-1" data-q="4" aria-selected="false" aria-controls="q-panel">
+            <path d="M87.7 283.3 A140 140 0 0 1 36.9 126.7 L99.6 147.1 A74 74 0 0 0 126.5 229.9 Z"/>
+            <text x="68.2" y="208.1" text-anchor="middle">Roadmap</text>
+          </g>
+          <g class="wheel-seg" role="tab" tabindex="-1" data-q="5" aria-selected="false" aria-controls="q-panel">
+            <path d="M36.9 126.7 A140 140 0 0 1 170.0 30.0 L170.0 96.0 A74 74 0 0 0 99.6 147.1 Z"/>
+            <text x="107.1" y="88.4" text-anchor="middle">Impact</text>
+          </g>
+
+          <text class="wheel-hub-n" x="170" y="178" id="wheel-num">1</text>
+          <text class="wheel-hub-s" x="170" y="198">of five</text>
+        </svg>
+
+        <div class="q-panel" id="q-panel" role="tabpanel" tabindex="0" aria-live="polite">
+          <span class="tag" data-field="tag">Priority</span>
+          <span class="q" data-field="q">What do we build first, and on what criteria?</span>
+          <p class="why" data-field="why">A ranking is only defensible if the criteria came from the business rather than from the training team.</p>
+        </div>
+      </div>
+
+      <div class="no-js-only">
+        <ol class="q-list">
+          <li><b>Priority</b> What do we build first, and on what criteria?</li>
+          <li><b>Scope</b> What is ours to build, and what is not?</li>
+          <li><b>Systems</b> What should be trained at all, and what should be automated or built into the work?</li>
+          <li><b>Roadmap</b> What does the backlog cost us, and what will it take to clear it?</li>
+          <li><b>Impact</b> What was the last thing we built worth?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 2: SYSTEM ========== -->
+  <section class="screen" id="system" data-step="2" aria-labelledby="s2-t">
+    <div class="flow">
+      <header class="screen__head stagger">
+        <h2 class="screen__title" id="s2-t">System</h2>
+        <p class="screen__sub">
+          The first thing I built was the least glamorous and the most
+          load-bearing: a way for work to enter the team.
+        </p>
+      </header>
+
+      <h3 class="sub stagger">Intake and prioritization</h3>
+
+      <div class="beat stagger">
+        <p>
+          I built the intake so a training request could be raised from anywhere in
+          the factory, and every route landed in the same queue.
+        </p>
+      </div>
+
+      <ul class="cards stagger" style="grid-template-columns:1fr">
+        <li class="card"><p class="card__k">Multiple intake channels</p><p>A web portal, document-system forms, and request buttons inside the applications people already worked in.</p></li>
+        <li class="card"><p class="card__k">Structured at submission</p><p>The form made the requester state the problem, the audience, and the business justification before a ticket existed.</p></li>
+        <li class="card"><p class="card__k">Automated ticket creation</p><p>Every submission created a work item in Azure DevOps automatically, feeding a priority dashboard built for the conversation with production leadership.</p></li>
+      </ul>
+
+      <div class="beat stagger">
+        <p>
+          The change people felt was social. Nobody walked up to a learning engineer,
+          a training manager, or a trainer to ask for training any more. They were
+          pointed at the intake, and the queue answered for itself.
+        </p>
+      </div>
+
+      <figure class="figure stagger" id="fig-pipeline">
+        <div class="figure__head">
+          <h3 class="figure__title">01 Assign</h3>
+          <div class="toggle needs-js" role="group" aria-label="Pipeline view">
+            <button type="button" data-state="before" aria-pressed="false">Before</button>
+            <button type="button" data-state="after" aria-pressed="true">After</button>
+          </div>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Select any stage to see the rule that governs it, or switch to Before.</p>
+
+        <svg viewBox="0 0 760 396" role="img" aria-labelledby="fig1-title fig1-desc" id="pipeline-svg">
+          <title id="fig1-title">The intake-to-delivery pipeline, before and after</title>
+          <desc id="fig1-desc">Before: requests from six directions converge on the team with no structure. After: an automated band where a web portal, SharePoint forms, and in-tool buttons create tickets automatically in Azure DevOps, feeding a priority dashboard synced with the ticket system and an automated weekly digest; then a human band of scope, build, review gate, deliver, and evaluate.</desc>
+
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+            <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+            <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <g data-state="before" id="state-before">
+            <text class="svg-label" x="0" y="16">Before</text>
+            <g class="src">
+              <text x="0"   y="70">Production</text>
+              <text x="0"   y="120">Maintenance</text>
+              <text x="0"   y="170">Quality</text>
+              <text x="0"   y="220">Vehicle Repair</text>
+              <text x="0"   y="270">Operations</text>
+              <text x="648" y="70">Paint</text>
+            </g>
+            <g class="src-flow" fill="none" stroke-width="1.4" opacity="0.55" marker-end="url(#ah-r)">
+              <path d="M92 64 C 220 60, 300 110, 372 140"/>
+              <path d="M104 114 C 220 112, 300 128, 372 152"/>
+              <path d="M62 164 C 180 164, 300 160, 372 166"/>
+              <path d="M104 214 C 200 214, 300 200, 372 182"/>
+              <path d="M92 264 C 210 262, 310 226, 374 196"/>
+              <path d="M644 64 C 560 80, 500 120, 468 146"/>
+            </g>
+            <path class="blob" d="M392 118 C 430 96, 496 100, 516 128 C 546 136, 552 186, 520 202 C 508 232, 448 238, 424 216 C 388 212, 376 150, 392 118 Z"/>
+            <text x="454" y="170" text-anchor="middle" class="tier-text">the team</text>
+            <text x="454" y="256" text-anchor="middle" class="tier-sub">No record. No queue. No basis for saying no.</text>
+          </g>
+
+          <g data-state="after" id="state-after">
+            <text class="svg-label" x="0" y="14">After</text>
+
+            <!-- Band legend, right-aligned and out of the drawing area -->
+            <circle class="band-dot-auto" cx="672" cy="36" r="4"/>
+            <text class="band-label" x="686" y="40">Automated</text>
+            <circle class="band-dot-human" cx="643" cy="286" r="4"/>
+            <text class="band-label" x="657" y="290">Human judgment</text>
+
+            <g class="flow-arrow" marker-end="url(#ah)">
+              <path d="M158 66 C 180 66, 186 96, 202 106"/>
+              <path d="M158 120 H 202"/>
+              <path d="M158 174 C 180 174, 186 142, 202 128"/>
+            </g>
+            <path class="sync-line" d="M370 120 H 414" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/>
+            <path class="dash-line" d="M474 178 C 452 194, 432 212, 408 218" marker-end="url(#ah)"/>
+            <path class="release-line" d="M660 178 V 262 H 126 V 312" marker-end="url(#ah)"/>
+            <line class="band-rule" x1="0" y1="272" x2="760" y2="272"/>
+
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="portal" aria-describedby="node-detail">
+              <rect x="8" y="44" width="150" height="44" rx="8"/>
+              <text class="n" x="24" y="72" style="font-size:13px">Web portal</text>
+            </g>
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="forms" aria-describedby="node-detail">
+              <rect x="8" y="98" width="150" height="44" rx="8"/>
+              <text class="n" x="24" y="126" style="font-size:13px">SharePoint forms</text>
+            </g>
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="buttons" aria-describedby="node-detail">
+              <rect x="8" y="152" width="150" height="44" rx="8"/>
+              <text class="n" x="24" y="180" style="font-size:13px">In-tool buttons</text>
+            </g>
+
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="ticket" aria-describedby="node-detail">
+              <rect x="202" y="76" width="168" height="88" rx="8"/>
+              <text class="n" x="220" y="106">Ticket, automatic</text>
+              <text class="s" x="220" y="126">No manual re-entry</text>
+              <text class="s" x="220" y="144">Azure DevOps</text>
+            </g>
+
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="dashboard" aria-describedby="node-detail">
+              <rect x="414" y="62" width="250" height="116" rx="8"/>
+              <text class="n" x="432" y="92">Priority dashboard</text>
+              <text class="s" x="432" y="114">Backlog, queue, priority, roadmap</text>
+              <text class="s" x="432" y="132">Synced with the ticket system</text>
+              <text class="s" x="432" y="150">Shared with production leadership</text>
+            </g>
+
+            <g class="pipe-node is-auto" tabindex="0" role="button" data-node="digest" aria-describedby="node-detail">
+              <rect x="190" y="196" width="216" height="46" rx="8"/>
+              <text class="n" x="208" y="220" style="font-size:13px">Weekly digest</text>
+              <text class="s" x="208" y="236">Projects and timelines, automated</text>
+            </g>
+
+            <g class="pipe-node" tabindex="0" role="button" data-node="assign" aria-describedby="node-detail">
+              <rect x="6" y="312" width="260" height="72" rx="8"/>
+              <text class="i" x="24" y="334">01</text>
+              <text class="n" x="24" y="354" style="font-size:13px">Assign</text>
+              <text class="s" x="24" y="370">to a named learning engineer</text>
+            </g>
+          </g>
+        </svg>
+
+        <div class="node-detail needs-js" id="node-detail" role="status" aria-live="polite">
+          <h4>Web portal</h4>
+          <p>A request form anyone in the plant could reach, with required fields enforced at entry, so a ticket could not exist without a requester, a business justification, and an affected population.</p>
+        </div>
+
+        <div class="no-js-only">
+          <dl class="tier-panel">
+            <dt>Web portal</dt><dd>A request form anyone could reach, with required fields enforced at entry.</dd>
+            <dt>SharePoint forms</dt><dd>The same intake, embedded where several departments already kept their documentation.</dd>
+            <dt>In-tool buttons</dt><dd>Request actions built into the internal applications people already used during the work day.</dd>
+            <dt>Ticket, automatic</dt><dd>Every submission created a work item in Azure DevOps with no manual re-entry.</dd>
+            <dt>Priority dashboard</dt><dd>Backlog, live queue, ranked priority, and roadmap in one view, synced with the ticket system.</dd>
+            <dt>Weekly digest</dt><dd>An automated summary of active projects and timelines to stakeholders.</dd>
+            <dt>01 Assign</dt><dd>Each released ticket goes to a named learning engineer who project-manages it end to end. I managed the portfolio rather than the projects.</dd>
+          </dl>
+        </div>
+
+        <figcaption>
+          Everything above the release line runs without anyone touching it. That is
+          the point: automate the administration of the queue so the humans spend
+          their hours on the work that needs judgment.
+        </figcaption>
+      </figure>
+
+      <h3 class="sub stagger">From instructional design to learning engineering</h3>
+
+      <div class="beat stagger">
+        <p>
+          Every released ticket went to a named learning engineer who project-managed
+          it end to end. I managed the portfolio and held the quality gate. What those
+          engineers did at stage 02 was not design a course. It was performance
+          analysis, run on the Six Boxes<sup>&reg;</sup> model, which treats training
+          as one of six influences on performance rather than as the answer. Five of
+          the six sit outside anything a course can touch.
+        </p>
+      </div>
+
+      <figure class="figure stagger" id="fig-allocation">
+        <div class="figure__head">
+          <h3 class="figure__title">02 Analysis</h3>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Select any box to see what a gap there looks like and what closing it takes.</p>
+
+        <svg viewBox="0 0 760 340" role="tablist" aria-labelledby="fig4-title" aria-describedby="fig4-desc" id="alloc-svg">
+          <title id="fig4-title">The Performance Chain and the Six Boxes model</title>
+          <desc id="fig4-desc">The Performance Chain runs behavior influences, behavior, work outputs, business results. The Six Boxes model organizes the first link. Six categories of influence in two rows of three. Environmental supports: expectations and feedback, tools and resources, consequences and incentives. The person's repertory: skills and knowledge, selection and assignment, motives and preferences. Only skills and knowledge is reachable by training.</desc>
+
+          <defs>
+            <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <!-- Performance Chain: drawn from scratch, no source artwork reused -->
+          <g class="chain-node chain-node--active">
+            <rect x="8" y="6" width="160" height="38" rx="6"/>
+            <text x="88" y="30" text-anchor="middle">Behavior influences</text>
+          </g>
+          <g class="chain-node">
+            <rect x="200" y="6" width="160" height="38" rx="6"/>
+            <text x="280" y="30" text-anchor="middle">Behavior</text>
+          </g>
+          <g class="chain-node">
+            <rect x="392" y="6" width="160" height="38" rx="6"/>
+            <text x="472" y="30" text-anchor="middle">Work outputs</text>
+          </g>
+          <g class="chain-node">
+            <rect x="584" y="6" width="160" height="38" rx="6"/>
+            <text x="664" y="30" text-anchor="middle">Business results</text>
+          </g>
+
+          <g class="flow-arrow" marker-end="url(#ah3)">
+            <path d="M168 25 H 194"/>
+            <path d="M360 25 H 386"/>
+            <path d="M552 25 H 578"/>
+          </g>
+
+          <path class="chain-tie" d="M88 44 V 70" marker-end="url(#ah3)"/>
+          <text class="chain-tie-label" x="104" y="66">The six boxes organize this first link</text>
+
+          <text class="sb-rowlabel" x="0" y="128">Environmental</text>
+          <text class="sb-rowlabel" x="0" y="144">supports</text>
+          <text class="sb-rowlabel" x="0" y="258">The person's</text>
+          <text class="sb-rowlabel" x="0" y="274">repertory</text>
+
+          <g class="sb-cell" role="tab" tabindex="0" aria-selected="true" data-alloc="expectations" aria-controls="alloc-detail">
+            <rect x="104" y="80" width="206" height="110" rx="8"/>
+            <text class="n" x="120" y="108">Expectations</text>
+            <text class="n" x="120" y="126">and feedback</text>
+            <text class="d" x="120" y="152">Do people know what good</text>
+            <text class="d" x="120" y="168">looks like, and how they are doing?</text>
+          </g>
+
+          <g class="sb-cell" role="tab" tabindex="-1" aria-selected="false" data-alloc="tools" aria-controls="alloc-detail">
+            <rect x="322" y="80" width="206" height="110" rx="8"/>
+            <text class="n" x="338" y="108">Tools</text>
+            <text class="n" x="338" y="126">and resources</text>
+            <text class="d" x="338" y="152">Does the work give them what</text>
+            <text class="d" x="338" y="168">it demands: information, time?</text>
+          </g>
+
+          <g class="sb-cell" role="tab" tabindex="-1" aria-selected="false" data-alloc="consequences" aria-controls="alloc-detail">
+            <rect x="540" y="80" width="206" height="110" rx="8"/>
+            <text class="n" x="556" y="108">Consequences</text>
+            <text class="n" x="556" y="126">and incentives</text>
+            <text class="d" x="556" y="152">Is doing it right rewarded, and</text>
+            <text class="d" x="556" y="168">doing it wrong left alone?</text>
+          </g>
+
+          <g class="sb-cell sb-cell--training" role="tab" tabindex="-1" aria-selected="false" data-alloc="skills" aria-controls="alloc-detail">
+            <rect x="104" y="210" width="206" height="110" rx="8"/>
+            <text class="sb-tag" x="120" y="232">The only box a course reaches</text>
+            <text class="n" x="120" y="256">Skills</text>
+            <text class="n" x="120" y="274">and knowledge</text>
+            <text class="d" x="120" y="298">Can they actually do it, fluently,</text>
+            <text class="d" x="120" y="314">under real conditions?</text>
+          </g>
+
+          <g class="sb-cell" role="tab" tabindex="-1" aria-selected="false" data-alloc="selection" aria-controls="alloc-detail">
+            <rect x="322" y="210" width="206" height="110" rx="8"/>
+            <text class="n" x="338" y="238">Selection</text>
+            <text class="n" x="338" y="256">and assignment</text>
+            <text class="d" x="338" y="282">Are the right people in the role,</text>
+            <text class="d" x="338" y="298">and is the work in the right role?</text>
+          </g>
+
+          <g class="sb-cell" role="tab" tabindex="-1" aria-selected="false" data-alloc="motives" aria-controls="alloc-detail">
+            <rect x="540" y="210" width="206" height="110" rx="8"/>
+            <text class="n" x="556" y="238">Motives</text>
+            <text class="n" x="556" y="256">and preferences</text>
+            <text class="d" x="556" y="282">Do they want to, and does the</text>
+            <text class="d" x="556" y="298">work fit what they value?</text>
+          </g>
+        </svg>
+
+        <div class="node-detail needs-js" id="alloc-detail" role="tabpanel" tabindex="0" aria-live="polite">
+          <h4>Expectations and feedback</h4>
+          <p>The gap: people are not certain what a good output looks like, or they learn that it was wrong long after they could have acted on it. Closing it: published standards, visible targets, and feedback close enough to the work to change the next one. Usually the cheapest box to fix and the most commonly skipped.</p>
+        </div>
+
+        <div class="sb-footer">
+          <b>Or: do not build.</b>
+          <p>Some gaps are not worth closing, and some belong elsewhere. That decision is recorded with its reason: a function that never says no does not have priorities, it has a queue.</p>
+        </div>
+
+        <div class="no-js-only">
+          <dl class="tier-panel">
+            <dt>Expectations and feedback</dt><dd>Published standards, visible targets, and feedback close enough to the work to act on.</dd>
+            <dt>Tools and resources</dt><dd>Job aids, better instrumentation, forcing functions that make the error impossible, or automating the step out entirely.</dd>
+            <dt>Consequences and incentives</dt><dd>Aligning what gets recognized, measured, and escalated with the behavior the business wants.</dd>
+            <dt>Skills and knowledge</dt><dd>The only box a course can reach: instructional design, practice to fluency, assessment against real performance.</dd>
+            <dt>Selection and assignment</dt><dd>Hiring criteria, role definition, and which role the task belongs to.</dd>
+            <dt>Motives and preferences</dt><dd>What the work costs the performer, and whether it fits what they value.</dd>
+          </dl>
+        </div>
+
+        <figcaption>
+          Five of the six are not a course, and real interventions configure several
+          at once. Binder's finding is why it matters: training introduced where the
+          other influences are missing or in conflict is seldom cost-effective.
+          <span class="attrib">
+            Diagram drawn from scratch. The Six Boxes<sup>&reg;</sup> Model is a
+            registered mark of Binder Riha Associates, after Gilbert's Behavior
+            Engineering Model.
+          </span>
+        </figcaption>
+      </figure>
+
+      <h3 class="sub stagger">Design and delivery method</h3>
+
+      <figure class="figure stagger" id="fig-addie">
+        <div class="figure__head">
+          <h3 class="figure__title">ADDIE, with a gate</h3>
+          <span class="chip"><b>Stages</b> 01 to 07</span>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Select any stage to see what it produces. Assignment and analysis are covered by the figures above.</p>
+
+        <svg viewBox="0 0 760 170" role="tablist" aria-labelledby="fig6-title" aria-describedby="fig6-desc" id="addie-svg">
+          <title id="fig6-title">The design and delivery method</title>
+          <desc id="fig6-desc">A timeline of seven stages: assign, analysis, design, develop, review gate, implement, evaluate. The review gate is not part of ADDIE and was inserted between development and implementation.</desc>
+
+          <line class="tl-axis" x1="62" y1="70" x2="698" y2="70"/>
+          <g class="tl-node tl-node--done" role="tab" tabindex="-1" aria-selected="false" aria-disabled="true" data-addie="assign" aria-controls="addie-detail">
+            <circle cx="62" cy="70" r="18"/>
+            <text class="num" x="62" y="75" text-anchor="middle">01</text>
+            <text class="nm" x="62" y="110" text-anchor="middle">Assign</text>
+            <text class="dl" x="62" y="127" text-anchor="middle">see above</text>
+          </g>
+          <g class="tl-node tl-node--done" role="tab" tabindex="-1" aria-selected="false" aria-disabled="true" data-addie="analyze" aria-controls="addie-detail">
+            <circle cx="168" cy="70" r="18"/>
+            <text class="num" x="168" y="75" text-anchor="middle">02</text>
+            <text class="nm" x="168" y="110" text-anchor="middle">Analysis</text>
+            <text class="dl" x="168" y="127" text-anchor="middle">see above</text>
+          </g>
+          <g class="tl-node" role="tab" tabindex="0" aria-selected="true" data-addie="design" aria-controls="addie-detail">
+            <circle cx="274" cy="70" r="18"/>
+            <text class="num" x="274" y="75" text-anchor="middle">03</text>
+            <text class="nm" x="274" y="110" text-anchor="middle">Design</text>
+            <text class="dl" x="274" y="127" text-anchor="middle">objectives and</text>
+            <text class="dl" x="274" y="141" text-anchor="middle">assessment</text>
+          </g>
+          <g class="tl-node" role="tab" tabindex="-1" aria-selected="false" data-addie="develop" aria-controls="addie-detail">
+            <circle cx="380" cy="70" r="18"/>
+            <text class="num" x="380" y="75" text-anchor="middle">04</text>
+            <text class="nm" x="380" y="110" text-anchor="middle">Develop</text>
+            <text class="dl" x="380" y="127" text-anchor="middle">AI-assisted</text>
+            <text class="dl" x="380" y="141" text-anchor="middle">production</text>
+          </g>
+          <g class="tl-node tl-gate" role="tab" tabindex="-1" aria-selected="false" data-addie="review" aria-controls="addie-detail">
+            <circle cx="486" cy="70" r="18"/>
+            <text class="num" x="486" y="75" text-anchor="middle">05</text>
+            <text class="nm" x="486" y="110" text-anchor="middle">Review gate</text>
+            <text class="dl" x="486" y="127" text-anchor="middle">SME and portfolio</text>
+            <text class="dl" x="486" y="141" text-anchor="middle">sign-off</text>
+          </g>
+          <g class="tl-node" role="tab" tabindex="-1" aria-selected="false" data-addie="implement" aria-controls="addie-detail">
+            <circle cx="592" cy="70" r="18"/>
+            <text class="num" x="592" y="75" text-anchor="middle">06</text>
+            <text class="nm" x="592" y="110" text-anchor="middle">Implement</text>
+            <text class="dl" x="592" y="127" text-anchor="middle">handoff to</text>
+            <text class="dl" x="592" y="141" text-anchor="middle">instructors</text>
+          </g>
+          <g class="tl-node" role="tab" tabindex="-1" aria-selected="false" data-addie="evaluate" aria-controls="addie-detail">
+            <circle cx="698" cy="70" r="18"/>
+            <text class="num" x="698" y="75" text-anchor="middle">07</text>
+            <text class="nm" x="698" y="110" text-anchor="middle">Evaluate</text>
+            <text class="dl" x="698" y="127" text-anchor="middle">instrument set</text>
+            <text class="dl" x="698" y="141" text-anchor="middle">at design</text>
+          </g>
+        </svg>
+
+        <div class="node-detail needs-js" id="addie-detail" role="tabpanel" tabindex="0" aria-live="polite">
+          <h4>03 Design</h4>
+          <p>Objectives written against the performance gap, assessment designed before content, and the structure of the pathway decided. The evaluation instrument is selected here, which is why measurement is never retrofitted later.</p>
+        </div>
+
+        <div class="no-js-only">
+          <dl class="tier-panel">
+            <dt>03 Design</dt><dd>Objectives against the performance gap, assessment before content, and selection of the evaluation instrument.</dd>
+            <dt>04 Develop</dt><dd>Production against the signed design, with AI-assisted drafting held to that design.</dd>
+            <dt>05 Review gate</dt><dd>SME sign-off on technical accuracy, portfolio sign-off on instructional quality.</dd>
+            <dt>06 Implement</dt><dd>Handoff to instructors and training coordinators with facilitation guides and standards.</dd>
+            <dt>07 Evaluate</dt><dd>Kirkpatrick 1 and 2 as standard, deeper evaluation on selected programs.</dd>
+          </dl>
+        </div>
+
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 3: CAPACITY ========== -->
+  <section class="screen" id="capacity" data-step="3" aria-labelledby="s3-t">
+    <div class="flow">
+      <header class="screen__head stagger">
+        <h2 class="screen__title" id="s3-t">Capacity</h2>
+        <p class="screen__sub">
+          Is the backlog too long, or is the team too small? That question cannot be
+          settled by conviction. It has to be settled with arithmetic.
+        </p>
+      </header>
+
+      <h3 class="sub stagger">Aligning to business priorities</h3>
+
+      <div class="beat stagger">
+        <p>
+          Not all inbound demand belonged to this function. Scope was set against
+          measured production outcomes: technical and shop programs, onboarding,
+          leadership, and the external pipelines supplying production associates and
+          technicians from community colleges and partner institutions. Everything
+          else remained with its owning function.
+        </p>
+      </div>
+
+      <figure class="figure stagger" id="fig-scope">
+        <div class="figure__head">
+          <h3 class="figure__title">Scope of work</h3>
+        </div>
+
+        <svg viewBox="0 0 760 412" role="img" aria-labelledby="fig5-title fig5-desc">
+          <title id="fig5-title">The function's scope boundary</title>
+          <desc id="fig5-desc">Inside the boundary: technical training, shop programs, tools and systems, hard skills tied to KPIs, leadership, new hire orientation, college-to-hire pipelines, and partner programs. Outside, owned by other functions: compliance covering safety, driving, construction and external contractors; process covering standard work and documentation; plus HR programs, people development, soft skills, internal communications content, and anything with no measurable impact.</desc>
+
+          <text class="scope-label" x="8" y="26">Out of scope</text>
+
+          <circle class="scope-ring" cx="380" cy="200" r="195"/>
+          <text class="scope-label scope-label--in" x="380" y="96" text-anchor="middle">In scope</text>
+
+          <g class="scope-in">
+            <rect x="212" y="118" width="170" height="34" rx="17"/>
+            <text x="297" y="140" text-anchor="middle">Technical training</text>
+            <rect x="212" y="156" width="170" height="34" rx="17"/>
+            <text x="297" y="178" text-anchor="middle">Shop programs</text>
+            <rect x="212" y="194" width="170" height="34" rx="17"/>
+            <text x="297" y="216" text-anchor="middle">Tools and systems</text>
+            <rect x="212" y="232" width="170" height="34" rx="17"/>
+            <text x="297" y="254" text-anchor="middle">Hard skills, KPI-tied</text>
+
+            <rect x="386" y="118" width="170" height="34" rx="17"/>
+            <text x="471" y="140" text-anchor="middle">Leadership</text>
+            <rect x="386" y="156" width="170" height="34" rx="17"/>
+            <text x="471" y="178" text-anchor="middle">New hire orientation</text>
+            <rect x="386" y="194" width="170" height="34" rx="17"/>
+            <text x="471" y="216" text-anchor="middle">College-to-hire pipelines</text>
+            <rect x="386" y="232" width="170" height="34" rx="17"/>
+            <text x="471" y="254" text-anchor="middle">Partner programs</text>
+          </g>
+
+          <g class="scope-out">
+            <rect x="8" y="44" width="170" height="58" rx="12"/>
+            <text x="93" y="66" text-anchor="middle">Compliance</text>
+            <text class="scope-sub" x="93" y="82" text-anchor="middle">safety, driving,</text>
+            <text class="scope-sub" x="93" y="95" text-anchor="middle">construction, contractors</text>
+
+            <rect x="8" y="114" width="170" height="36" rx="18"/>
+            <text x="93" y="137" text-anchor="middle">HR programs</text>
+            <rect x="8" y="160" width="170" height="36" rx="18"/>
+            <text x="93" y="183" text-anchor="middle">People development</text>
+
+            <rect x="582" y="44" width="170" height="58" rx="12"/>
+            <text x="667" y="66" text-anchor="middle">Process</text>
+            <text class="scope-sub" x="667" y="82" text-anchor="middle">standard work</text>
+            <text class="scope-sub" x="667" y="95" text-anchor="middle">and documentation</text>
+
+            <rect x="582" y="114" width="170" height="36" rx="18"/>
+            <text x="667" y="137" text-anchor="middle">Soft skills</text>
+            <rect x="582" y="160" width="170" height="36" rx="18"/>
+            <text x="667" y="183" text-anchor="middle">Internal comms content</text>
+            <rect x="582" y="206" width="170" height="36" rx="18"/>
+            <text x="667" y="229" text-anchor="middle">No measurable impact</text>
+          </g>
+        </svg>
+
+        <figcaption>
+          Scope was defined by consequence rather than by capability. Publishing the
+          boundary, including the categories the function declined, is what made
+          prioritization defensible rather than political.
+        </figcaption>
+      </figure>
+
+      <h3 class="sub stagger">Multiplying output before adding people</h3>
+
+      <div class="beat stagger">
+        <p>
+          Before this model was used to argue for people, it was used to argue
+          against needing them. I architected AI-assisted production behind human
+          review gates, so engineers stopped producing first drafts and started
+          editing them.
+        </p>
+      </div>
+
+      <ul class="cards stagger">
+        <li class="card"><p class="card__k">Draft generation</p><p>Structured course designs rendered into first-draft deliverables.</p></li>
+        <li class="card"><p class="card__k">AI voice generation</p><p>Narration produced without studio time or re-record cycles.</p></li>
+        <li class="card"><p class="card__k">AI video and visuals</p><p>Presenter segments and visual assets without a shoot or a queue.</p></li>
+        <li class="card"><p class="card__k">Automated evaluation</p><p>Assessment items drafted from the objectives already written at scoping.</p></li>
+      </ul>
+
+      <div class="beat stagger">
+        <p>
+          The gate never moved. Every generated asset cleared the same SME and
+          portfolio review as anything built by hand, because a faster wrong course is
+          still a wrong course. That is also why the leverage is bounded: it reaches
+          drafting, not judgment. Doubling drafting speed does not double a function's
+          capacity, and a model claiming otherwise does not survive its first quarter.
+        </p>
+      </div>
+
+      <h3 class="sub stagger">Modeling capacity</h3>
+
+      <div class="beat stagger">
+        <p>
+          So I built the function's capacity and workforce model. It measures in
+          effort hours, because a course is not a unit of work: a short online module
+          and a multi-day technical curriculum differ by an order of magnitude, and a
+          model that counts them as one thing each will lie to you at precisely the
+          moment the answer matters.
+        </p>
+      </div>
+
+      <div class="cards stagger">
+        <div class="card">
+          <p class="card__k">Capacity</p>
+          <p>Headcount × annual productive hours: gross hours net of PTO, holidays, and the interruption load every real job carries.</p>
+        </div>
+        <div class="card">
+          <p class="card__k">Demand</p>
+          <p>Three terms, not one: development backlog, recurring intake, and maintenance on the existing catalog.</p>
+        </div>
+        <div class="card">
+          <p class="card__k">Net progress</p>
+          <p>Capacity minus intake minus maintenance. Clearance time is backlog divided by net progress.</p>
+        </div>
+      </div>
+
+      <figure class="figure stagger" id="fig-capacity">
+        <div class="figure__head">
+          <h3 class="figure__title">The capacity model</h3>
+          <span class="illustrative">Illustrative model</span>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Raise production leverage first, the way the function did. Then move headcount, and watch how much of the gap the cheap lever had already closed.</p>
+
+        <div class="model">
+          <form class="sliders needs-js" id="capacity-controls" aria-label="Capacity model inputs">
+            <div class="slider">
+              <label for="in-fte">Headcount <output id="out-fte" for="in-fte">10</output></label>
+              <input type="range" id="in-fte" min="4" max="20" step="1" value="10">
+            </div>
+            <div class="slider">
+              <label for="in-util">Utilization <output id="out-util" for="in-util">78%</output></label>
+              <input type="range" id="in-util" min="60" max="90" step="1" value="78">
+              <span class="hint">Share of 2,080 gross hours that reaches project work</span>
+            </div>
+            <div class="slider">
+              <label for="in-leverage">Production leverage <output id="out-leverage" for="in-leverage">1.0×</output></label>
+              <input type="range" id="in-leverage" min="100" max="300" step="10" value="100">
+              <span class="hint">Drafting speed from AI-assisted production. Applies to the draftable half of build work only, never to review</span>
+            </div>
+            <div class="slider">
+              <label for="in-intake">Annual intake <output id="out-intake" for="in-intake">2,600 h</output></label>
+              <input type="range" id="in-intake" min="500" max="6000" step="100" value="2600">
+            </div>
+            <div class="slider">
+              <label for="in-maint">Maintenance <output id="out-maint" for="in-maint">40%</output></label>
+              <input type="range" id="in-maint" min="10" max="70" step="1" value="40">
+              <span class="hint">Share of capacity consumed sustaining the existing catalog</span>
+            </div>
+            <div class="slider">
+              <label for="in-backlog">Backlog <output id="out-backlog" for="in-backlog">11,000 h</output></label>
+              <input type="range" id="in-backlog" min="3000" max="30000" step="500" value="11000">
+            </div>
+          </form>
+
+          <div>
+            <dl class="readout" id="capacity-readout">
+              <div class="stat">
+                <dt>Effective capacity</dt>
+                <dd><span id="stat-capacity">16,224</span> <small>h / yr</small></dd>
+              </div>
+              <div class="stat" id="stat-net-wrap">
+                <dt>Net progress</dt>
+                <dd><span id="stat-net">7,134</span> <small>h / yr</small></dd>
+              </div>
+              <div class="stat" id="stat-clear-wrap">
+                <dt>Clearance</dt>
+                <dd><span id="stat-clear">1.5</span> <small>years</small></dd>
+              </div>
+            </dl>
+
+            <div class="composition" id="composition" role="img" aria-label="How annual capacity is consumed">
+              <i class="maint" style="width:40%"></i>
+              <i class="intake" style="width:16%"></i>
+              <i class="net" style="width:44%"></i>
+              <i class="over" style="width:0%"></i>
+            </div>
+            <ul class="legend">
+              <li><b style="background:var(--slate-soft)"></b> Maintenance</li>
+              <li><b style="background:var(--slate)"></b> Intake</li>
+              <li><b style="background:var(--accent)"></b> Available for backlog</li>
+            </ul>
+
+            <svg viewBox="0 0 700 250" id="burn-svg" role="img" aria-labelledby="fig2-title" aria-describedby="fig2-desc">
+              <title id="fig2-title">Backlog over time</title>
+              <desc id="fig2-desc" data-live>Backlog falls from the starting value to zero over the clearance period.</desc>
+              <g class="chart-grid">
+                <line x1="58" y1="30"  x2="686" y2="30"/>
+                <line x1="58" y1="75"  x2="686" y2="75"/>
+                <line x1="58" y1="120" x2="686" y2="120"/>
+                <line x1="58" y1="165" x2="686" y2="165"/>
+              </g>
+              <line class="chart-axis" x1="58" y1="210" x2="686" y2="210"/>
+              <line class="chart-axis" x1="58" y1="24"  x2="58"  y2="210"/>
+              <path class="chart-fill" id="burn-fill" d="M58,210 L58.0,40.2 L179.0,210.0 Z"/>
+              <polyline class="chart-line" id="burn-line" points="58.0,40.2 179.0,210.0"/>
+              <g class="chart-tick" id="y-ticks">
+                <text x="50" y="34"  text-anchor="end" data-y="0">11,660 h</text>
+                <text x="50" y="214" text-anchor="end">0</text>
+              </g>
+              <g class="chart-tick">
+                <text x="58"  y="232">now</text>
+                <text x="215" y="232" text-anchor="middle">2 yr</text>
+                <text x="372" y="232" text-anchor="middle">4 yr</text>
+                <text x="529" y="232" text-anchor="middle">6 yr</text>
+                <text x="686" y="232" text-anchor="end">8 yr</text>
+              </g>
+              <text class="chart-tick" id="burn-note" x="686" y="18" text-anchor="end">Clears in 1.5 yr</text>
+            </svg>
+
+            <div class="no-js-only">
+              <p class="caption">
+                With JavaScript enabled, six sliders drive this model live. At the
+                default values shown, effective capacity is 16,224 hours per year,
+                maintenance and intake consume roughly 56 percent of it, and net
+                progress clears an 11,000-hour backlog in about 1.5 years. Raising
+                production leverage lifts the draftable half of build work only, so a
+                doubling of drafting speed yields about 1.5 times the capacity, not
+                twice. Reduce headcount or raise the maintenance share far enough and
+                net progress turns negative, at which point clearance is undefined.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <figcaption>
+          Drive headcount down or maintenance up and the curve inverts. All figures
+          are illustrative representative values chosen to show the shape of the
+          mechanism, not operational data.
+        </figcaption>
+      </figure>
+
+      <div class="beat stagger">
+        <p>
+          Maintenance is the term that changes the conversation. It is absent from
+          most training plans, and it scales with the catalog rather than the team:
+          the more a function has built, the more of its capacity is consumed before
+          any new work begins. A mature catalog can carry a sustainment load
+          approaching a full team's worth of hours, none of it on a roadmap.
+        </p>
+      </div>
+
+      <div class="pull stagger">
+        <p>Below a threshold, the backlog is not slow to clear. It is structurally unclearable.</p>
+      </div>
+
+      <div class="beat stagger">
+        <p>
+          No prioritization scheme crosses that line, and neither does working
+          harder. A model that locates the threshold converts a staffing conversation
+          from advocacy into arithmetic. Capacity became an argument instead of a
+          feeling.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 4: LEADERSHIP ========== -->
+  <section class="screen" id="leadership" data-step="4" aria-labelledby="s4-t">
+    <div class="flow">
+      <header class="screen__head stagger">
+        <h2 class="screen__title" id="s4-t">Leadership</h2>
+        <p class="screen__sub">
+          A pipeline and a model govern nothing on their own. Four management
+          decisions determined whether either of them would hold.
+        </p>
+      </header>
+
+      <h3 class="sub stagger">Four management decisions</h3>
+
+      <div class="decisions stagger">
+        <details open>
+          <summary><i>01</i> Where the function sits</summary>
+          <div class="body">
+            <p>
+              The team is embedded in Production, reporting through Training
+              Operations, rather than in HR. That placement is why training
+              priorities are set against production consequence, and why the
+              measurement conversation happens in operational units. Proximity to
+              the work is a governance choice, not an org-chart accident.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary><i>02</i> The build-versus-deliver boundary</summary>
+          <div class="body">
+            <p>
+              The team creates curriculum and online courses; instructors and
+              training coordinators deliver them. Holding that line is what let a
+              small build team reach industrial scale: 40+ instructors enabled
+              through train-the-trainer and SME-led workflows, with facilitation
+              guides, standards, and inspection of delivery rather than direct
+              delivery. Fidelity is governed, not personally supervised.
+            </p>
+            <p>
+              The team's charter stated what it does not do as explicitly as what it
+              does, including that it does not facilitate instruction and does not
+              produce material that changes no one's capability. Publishing
+              exclusions is unpopular and load-bearing: a function that will not say
+              what it declines cannot defend what it prioritizes.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary><i>03</i> A shared language for who owns what</summary>
+          <div class="body">
+            <p>
+              Where several groups deliver training into the same population, the
+              recurring conflict is rarely about quality. It is about jurisdiction,
+              and it surfaces as duplicated effort, as gaps everyone assumes someone
+              else is covering, and as programs measured against outcomes they were
+              never designed to move.
+            </p>
+            <p>
+              I authored a typology that defined, for each category of training,
+              four things: its purpose, its measurement unit, its accountable owner,
+              and the frame in which its return is claimed. Making the measurement
+              unit part of the definition is what did the work. Once a category
+              carries its own evidence standard, "who owns this" becomes answerable
+              by asking what the training is supposed to change, and the
+              conversation moves from territory to design.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary><i>04</i> Two management layers</summary>
+          <div class="body">
+            <p>
+              Up to 12 people across Learning Design Engineers, Media Engineers, and
+              Content Producers, including senior individual contributors carrying
+              direct reports. Building the second layer was the step that converted
+              a team I ran into a function that runs without me in every room.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="ph stagger" data-ratio="21-9">
+        <div>
+          <p class="ph__tag">Image placeholder 02 · optional animation</p>
+          <p class="ph__note">
+            Governance motif: an abstract two-layer structure resolving from
+            scattered nodes into a bounded system. Recreated from scratch in the
+            token palette. A short looping SVG or CSS animation works here; it must
+            be decorative only and pause under reduced-motion.
+          </p>
+        </div>
+      </div>
+
+      <h3 class="sub stagger">Governing under pressure</h3>
+
+      <div class="beat stagger">
+        <p>
+          A queue with rules tells some requesters "not yet," and no amount of good
+          design makes that popular on first contact. What made it hold: the triage
+          criteria were the business's own, the rules were published rather than
+          applied case by case, and the capacity model made every deferral a visible
+          tradeoff instead of a judgment.
+        </p>
+      </div>
+
+      <div class="pull stagger">
+        <p>People argue with a decision. It is much harder to argue with arithmetic they can inspect.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 5: PROOF ========== -->
+  <section class="screen" id="proof" data-step="5" aria-labelledby="s5-t">
+    <div class="flow">
+      <header class="screen__head stagger">
+        <h2 class="screen__title" id="s5-t">Proof</h2>
+        <p class="screen__sub">
+          A function that cannot describe its value in the language of the business
+          will be funded as an expense forever.
+        </p>
+      </header>
+
+      <h3 class="sub stagger">Measurement tiers</h3>
+
+      <div class="beat stagger">
+        <p>
+          The measurement architecture is tiered, because instrumentation costs real
+          money and not every course earns the same instrument.
+        </p>
+      </div>
+
+      <figure class="figure stagger" id="fig-measure">
+        <div class="figure__head">
+          <h3 class="figure__title">Measurement architecture</h3>
+          <span class="chip"><b>Terminology</b> Kirkpatrick 1–4 + Phillips L5</span>
+        </div>
+
+        <p class="howto needs-js"><b>Try it.</b> Select any tier to see its instrument and why it exists.</p>
+
+        <div class="tiers">
+          <div>
+            <svg viewBox="0 0 480 290" role="img" aria-labelledby="fig3-title fig3-desc">
+              <title id="fig3-title">Tiered measurement architecture</title>
+              <desc id="fig3-desc">A three-tier stack: every course carries Kirkpatrick levels one and two; selected programs carry levels three and four; a small number of cases carry Phillips level five.</desc>
+              <g data-tier="l5">
+                <path class="tier-shape" d="M186 18 H294 L318 86 H162 Z"/>
+                <text class="tier-text" x="240" y="46" text-anchor="middle">Phillips L5</text>
+                <text class="tier-sub"  x="240" y="66" text-anchor="middle">ROI cases</text>
+              </g>
+              <g data-tier="l34">
+                <path class="tier-shape" d="M156 94 H324 L354 170 H126 Z"/>
+                <text class="tier-text" x="240" y="126" text-anchor="middle">Kirkpatrick 3–4</text>
+                <text class="tier-sub"  x="240" y="146" text-anchor="middle">Selected programs</text>
+              </g>
+              <g data-tier="l12">
+                <path class="tier-shape" d="M120 178 H360 L396 262 H84 Z"/>
+                <text class="tier-text" x="240" y="212" text-anchor="middle">Kirkpatrick 1–2</text>
+                <text class="tier-sub"  x="240" y="232" text-anchor="middle">Every course</text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <ul class="tierlist" role="tablist" aria-label="Measurement tiers" id="tierlist">
+              <li role="presentation">
+                <button type="button" role="tab" id="tab-l12" aria-controls="panel-tier" aria-selected="true" data-tier="l12">
+                  <span class="lv">Kirkpatrick 1–2</span><span class="nm">Reaction and learning, every course</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" id="tab-l34" aria-controls="panel-tier" aria-selected="false" tabindex="-1" data-tier="l34">
+                  <span class="lv">Kirkpatrick 3–4</span><span class="nm">Behavior and results, selected programs</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" id="tab-l5" aria-controls="panel-tier" aria-selected="false" tabindex="-1" data-tier="l5">
+                  <span class="lv">Phillips L5</span><span class="nm">Return on investment, a small number of cases</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="tier-panel" id="panel-tier" role="tabpanel" aria-labelledby="tab-l12" tabindex="0">
+              <h4 data-field="title">Kirkpatrick 1–2 · Every course</h4>
+              <dl>
+                <dt>What it measures</dt>
+                <dd data-field="what">Reaction and learning: whether the course landed, and whether the learner can demonstrate what it taught.</dd>
+                <dt>Instrument</dt>
+                <dd data-field="how">Standard post-course instruments and embedded assessment, collected as a default rather than commissioned per project.</dd>
+                <dt>Why this tier exists</dt>
+                <dd data-field="why">Coverage is universal because it is cheap. Every course carries it, so no program is entirely unmeasured.</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <figcaption>
+          Instrumentation is allocated the way capacity is: deliberately. Universal
+          coverage where it is cheap, deeper evidence where the stakes justify the
+          cost, and full ROI only where isolation of effects can actually be
+          performed.
+        </figcaption>
+      </figure>
+
+      <h3 class="sub stagger">How the $50M+ was documented</h3>
+
+      <div class="beat stagger">
+        <p>
+          The number is worth only as much as its method. The impact was documented
+          using Phillips and Kirkpatrick methodology with isolation of effects,
+          across four benefit streams.
+        </p>
+      </div>
+
+      <ul class="streams stagger">
+        <li><b>Vendor displacement</b> Work brought in-house against market rate.</li>
+        <li><b>Time to competency</b> Reduction in the interval from hire to autonomous work.</li>
+        <li><b>Failure prevention</b> Safety-critical failures avoided.</li>
+        <li><b>Production gains</b> Non-conformance, rework, and takt or cycle time.</li>
+      </ul>
+
+      <div class="beat stagger">
+        <p>
+          Where training was one contributor among several, attribution was
+          discounted before the benefit was claimed, not after it was challenged.
+        </p>
+      </div>
+
+      <div class="pull stagger">
+        <p>A conservative number that survives scrutiny is worth more to a function than a large one that does not.</p>
+      </div>
+
+      <div class="generalize stagger">
+        <p class="k">What generalizes</p>
+        <p class="big">
+          Learning becomes real when it is built from intake, capacity, governance,
+          and measurement: this is what that looks like at industrial scale.
+        </p>
+      </div>
+
+      <div class="endmatter stagger">
+        <div class="colophon">
+          <p><strong>Riley Inks</strong><br>Learning Engineering Leader</p>
+          <p style="margin-top:0.75rem">
+            Every visual was drawn from scratch. Figures in the capacity model are
+            illustrative. Published figures are limited to those already public.
+          </p>
+          <p style="margin-top:0.75rem">
+            <a href="https://rileyinks.com/work">← All work</a> ·
+            <a href="https://rileyinks.com">rileyinks.com</a>
+          </p>
+        </div>
+
+        <!-- When Piece 5 ships, change href to ../piece-5-roi-dashboard/
+             and restore the "Next piece" label. -->
+        <a class="nextlink" href="https://rileyinks.com/work">
+          <span class="k">Continue</span>
+          <span class="t">Selected Work</span>
+          <span class="d">The measurement instrument behind this screen is published separately as an interactive dashboard.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pilot needs-js">
+  <div class="wrap pilot__inner">
+    <button type="button" class="navbtn navbtn--ghost" id="btn-prev" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M9 2 4 7l5 5"/>
+      </svg>
+      <span class="navbtn__label">Back</span>
+    </button>
+
+    <p class="pilot__meta" id="pilot-meta">
+      <b id="pilot-name">Overview</b>
+      <span id="pilot-count">Start</span>
+    </p>
+
+    <button type="button" class="navbtn navbtn--solid" id="btn-next">
+      <span class="navbtn__label" id="btn-next-label">Begin</span>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M5 2l5 5-5 5"/>
+      </svg>
+    </button>
+  </div>
+</footer>
+
+<div class="visually-hidden" role="status" aria-live="polite" id="announcer"></div>
+
+<script src="../assets/piece-1.js" defer></script>
+</body>
+</html>

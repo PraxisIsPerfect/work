@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected Work — Riley Inks</title>
+<meta name="description" content="Interactive case studies in learning engineering, systems, and measurement.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/tokens.css">
+<style>
+  body { display: grid; place-items: center; min-height: 100dvh; }
+  .idx { width: 100%; max-width: 640px; padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 2rem); }
+  .idx h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; margin-bottom: var(--s-3); }
+  .idx > p { color: var(--ink-soft); margin-bottom: var(--s-7); }
+  .piece {
+    display: block; padding: var(--s-5) var(--s-6); background: var(--surface-2);
+    border: 1px solid var(--line-strong); border-radius: var(--r-md); text-decoration: none;
+    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .piece:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .piece .tag { display: block; font-size: var(--fs-micro); font-weight: 700; letter-spacing: 0.14em;
+                text-transform: uppercase; color: var(--accent-text); margin-bottom: var(--s-2); }
+  .piece .t { display: block; font-size: var(--fs-h3); font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .piece .d { display: block; font-size: var(--fs-small); color: var(--ink-soft); margin-top: var(--s-3); line-height: 1.55; }
+  .idx footer { margin-top: var(--s-7); font-size: var(--fs-small); color: var(--ink-mute); }
+</style>
+</head>
+<body>
+  <main class="idx">
+    <h1>Selected Work</h1>
+    <p>Interactive case studies. Each one lives in the medium the work lived in.</p>
+
+    <a class="piece" href="piece-1-learning-engineering-function/">
+      <span class="tag">Interactive case study</span>
+      <span class="t">Instructional Design to Learning Engineering</span>
+      <span class="d">
+        In 21 months, an instructional design team became a learning engineering
+        function: an operating system of intake, capacity, governance, and
+        measurement that proved $50M+ of impact in the language of the business.
+      </span>
+    </a>
+
+    <footer>
+      <a href="https://rileyinks.com">rileyinks.com</a>
+    </footer>
+  </main>
+</body>
+</html>
