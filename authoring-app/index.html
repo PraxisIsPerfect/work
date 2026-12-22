@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An App for Building Online Courses | Riley Inks</title>
+<meta name="description" content="An authoring app for online courses and simulations, designed and built by Riley Inks. Open it in your browser with a finished course loaded, or take the course.">
+<meta property="og:title" content="An App for Building Online Courses">
+<meta property="og:description" content="An authoring app for online courses and simulations. Open it in your browser with a finished course loaded.">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  .nav { border-bottom: 1px solid var(--line); }
+  .nav__inner { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+  .nav__brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .nav__links { display: flex; gap: clamp(0.9rem, 2.5vw, 1.75rem); }
+  .nav__links a { font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; }
+  .nav__links a:hover { color: var(--ink); }
+  .nav__links a[aria-current="true"] { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+
+  main { padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(3rem, 8vw, 6rem); }
+  .top h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); letter-spacing: -0.03em; margin-bottom: var(--s-4); text-wrap: balance; }
+  .top h1 em { font-style: normal; color: var(--accent); }
+  .top p { font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.55; max-width: 60ch; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-3); }
+  .btn { display: inline-block; padding: 0.75em 1.5em; border-radius: var(--r-pill); font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface-2); }
+  .btn:hover { border-color: var(--ink-mute); color: var(--ink); }
+  .btn--main { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .btn--main:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .top .note { font-size: var(--fs-small); color: var(--ink-mute); margin-bottom: var(--s-6); }
+  .shot, .part img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: var(--r-lg); }
+  a.shot { overflow: hidden; box-shadow: var(--shadow-lg); }
+  a.shot img { display: block; width: 100%; height: auto; }
+  a.shot:hover { border-color: var(--accent); }
+  .part { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin-top: clamp(3rem, 7vw, 5.5rem); }
+  .part h2 { margin-bottom: var(--s-4); text-wrap: balance; }
+  .part p { color: var(--ink-soft); }
+  .made { margin-top: clamp(3rem, 7vw, 5.5rem); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); background: var(--surface-2); border: 2px solid var(--line-strong); border-radius: var(--r-lg); overflow: hidden; }
+  .made img { width: 100%; height: 100%; object-fit: cover; object-position: right center; display: block; }
+  .made > div { padding: clamp(1.5rem, 4vw, 3rem); }
+  .made h2 { margin-bottom: var(--s-4); }
+  .made p { color: var(--ink-soft); }
+  .made .credit { font-size: var(--fs-small); color: var(--ink-mute); margin-top: var(--s-5); }
+  .how { margin-top: clamp(3rem, 7vw, 5.5rem); }
+  .how h2 { margin-bottom: var(--s-4); }
+  .how p { color: var(--ink-soft); }
+  @media (max-width: 760px) { .part, .made { grid-template-columns: minmax(0, 1fr); } .made img { aspect-ratio: 2 / 1; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" href="https://www.rileyinks.com/">Riley Inks</a>
+    <div class="nav__links">
+      <a href="https://www.rileyinks.com/">Home</a>
+      <a href="../index.html" aria-current="true">Work</a>
+      <a href="https://www.rileyinks.com/writing">Writing</a>
+      <a href="https://www.rileyinks.com/resume">Resume</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="top">
+    <h1>An App for Building <em>Online Courses</em></h1>
+    <p>I designed and built my own authoring app for online courses and simulations. While you build, it shows whether every objective is practiced and how much of the course makes the learner think.</p>
+    <div class="acts">
+      <a class="btn btn--main" href="app/index.html">Open the App</a>
+      <a class="btn" href="../robot-joint/index.html">Take a Course Made With It</a>
+    </div>
+    <p class="note">It runs in your browser, best on a computer, with a finished course open. Change anything you like: your edits stay on your device.</p>
+    <a class="shot" href="app/index.html"><img src="editor.jpg" width="2160" height="1215" alt="The app’s editor: blocks on the left, a course page with a 3D motor in the middle, and settings on the right"></a>
+  </header>
+
+  <section class="part">
+    <div class="part__text">
+      <h2>Objectives come first</h2>
+      <p>A new course starts with its audience and objectives. Each module stays locked until it is tied to an objective, and the pre-test, survey and post-test have a fixed place around the modules.</p>
+    </div>
+    <img src="outline.jpg" width="2160" height="1350" loading="lazy" alt="The course outline: course info, pre-test, three modules, survey and post-test">
+  </section>
+
+  <section class="part">
+    <div class="part__text">
+      <h2>Every objective needs evidence</h2>
+      <p>The map shows where each objective is practiced and which test questions measure it. Blocks are sorted by what the learner does, using the ICAP framework from learning science: Passive, Active or Constructive.</p>
+    </div>
+    <img src="map.jpg" width="2160" height="1350" loading="lazy" alt="The objective map: three objectives, the practice each module gives them, and the post-test questions that test them">
+  </section>
+
+  <section class="part">
+    <div class="part__text">
+      <h2>It checks the course, then exports it</h2>
+      <p>The app checks the course for gaps, such as objectives with no practice and pictures with no description. Then it exports a package for a learning management system (SCORM 2004 or 1.2), a web page, or a storyboard to review.</p>
+    </div>
+    <img src="publish.jpg" width="2160" height="1350" loading="lazy" alt="The publish window, with SCORM 2004, SCORM 1.2, web package and other formats">
+  </section>
+
+  <section class="made">
+    <img src="cover.jpg" width="1400" height="700" loading="lazy" alt="A robot joint pulled apart into its motor, gears and bearings">
+    <div>
+      <h2>Made with it: Find the Fault in a Robot Joint</h2>
+      <p>A 20-minute sample course with 3D simulations. Take a robot joint apart, trace three simulated faults to the part that failed, and rebuild the joint.</p>
+      <a class="btn btn--main" href="../robot-joint/index.html">Take the Course</a>
+      <p class="credit">Joint design: OpenTorque v2 by Gabrael Levine, CC BY-SA 4.0.</p>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How I built it</h2>
+    <p>I set the learning rules, the structure and the look, and decided how each part should work. An AI coding agent wrote the code to my direction, and I reviewed it version by version.</p>
+  </section>
+</main>
+
+</body>
+</html>

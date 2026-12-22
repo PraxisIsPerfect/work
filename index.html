@@ -70,6 +70,18 @@
     --pad: clamp(1.5rem, 3vw, 2.25rem);
   }
 
+  /* The lead piece: a full row, picture beside the text */
+  .card--lead { grid-column: 1 / -1; }
+  @media (min-width: 860px) {
+    .card--lead { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(1.5rem, 3vw, 2.75rem); padding: 0; padding-right: clamp(1.5rem, 3vw, 2.75rem); overflow: hidden; }
+    .card--lead > * { grid-column: 2; }
+    .card--lead .card__pic { grid-column: 1; grid-row: 1 / -1; width: 100%; height: 100%; margin: 0; aspect-ratio: 16 / 9; object-position: left top; border-radius: 0; }
+    .card--lead .tag { grid-row: 1; align-self: end; }
+    .card--lead h2 { grid-row: 2; font-size: clamp(1.7rem, 2.8vw, 2.3rem); }
+    .card--lead p { grid-row: 3; font-size: var(--fs-body); }
+    .card--lead .go { grid-row: 4; margin-top: 0; }
+  }
+
   /* In-development cards: same family, visibly not yet open */
   .card--soon { background: var(--surface); border-style: dashed; border-width: 2px; }
   .card--soon h2, .card--soon h2 em { color: var(--ink-soft); }
@@ -107,6 +119,18 @@
 
   <div class="grid">
 
+    <a class="card card--lead" href="authoring-app/index.html">
+      <img class="card__pic" src="authoring-app/editor.jpg" width="2160" height="1215" alt="The app’s editor with a 3D robot joint in a course page">
+      <span class="tag">App you can try</span>
+      <h2>An App for Building <em>Online Courses</em></h2>
+      <p>
+        I designed and built my own authoring app for online courses and
+        simulations. Open it in your browser, then take a course I made with it:
+        finding the fault in a 3D robot joint.
+      </p>
+      <span class="go">See the App →</span>
+    </a>
+
     <a class="card" href="piece-1-learning-engineering-function/">
       <span class="tag">Interactive role and function</span>
       <h2>Building a <em>Learning Function</em></h2>
@@ -116,18 +140,6 @@
         measurement that proved $50M+ of impact in the language of the business.
       </p>
       <span class="go">Explore Learning Engineering →</span>
-    </a>
-
-    <a class="card" href="robot-joint/">
-      <img class="card__pic" src="robot-joint/card.jpg" width="1200" height="600" alt="A robot joint pulled apart into its motor, gears and bearings">
-      <span class="tag">Interactive 3D model</span>
-      <h2>Inside a <em>Robot Joint</em></h2>
-      <p>
-        An open-source robot joint that comes apart into 18 labeled parts, with
-        the motor and gears running. Based on OpenTorque v2 by Gabrael Levine,
-        CC BY-SA 4.0.
-      </p>
-      <span class="go">Take It Apart →</span>
     </a>
 
     <div class="card card--soon">
