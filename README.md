@@ -20,6 +20,12 @@ work/
 │   └── piece-1.js                         piece 1 behaviour
 ├── piece-1-learning-engineering-function/
 │   └── index.html                         piece 1 markup + piece-scoped CSS
+├── authoring-app/                         the authoring app: story page, pictures, live copy
+│   ├── index.html                         story page
+│   └── app/                               the app with the sample course open
+│       ├── index.html                     thin bar around the app
+│       ├── editor.html                    the app, one file (built in the authoring-suite repo)
+│       └── course-data.js                 the sample course's project file
 ├── robot-joint/                           sample course, 3D joint based on OpenTorque v2 (CC BY-SA 4.0)
 │   ├── index.html                         site navigation around the course
 │   ├── course.html                        the course, one file (built in the authoring-suite repo)
