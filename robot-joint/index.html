@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a Robot Joint — Riley Inks</title>
+<meta name="description" content="Take an open-source robot joint apart in 3D and see how the motor, gears and bearings work together. Based on OpenTorque v2 by Gabrael Levine.">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  .nav { flex: none; border-bottom: 1px solid var(--line); }
+  .nav__inner { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+  .nav__brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .nav__links { display: flex; gap: clamp(0.9rem, 2.5vw, 1.75rem); }
+  .nav__links a { font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; }
+  .nav__links a:hover { color: var(--ink); }
+  .nav__links a[aria-current="true"] { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+  main { flex: 1; min-height: 0; background: #0a0b0d; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" href="https://www.rileyinks.com/">Riley Inks</a>
+    <div class="nav__links">
+      <a href="https://www.rileyinks.com/">Home</a>
+      <a href="../" aria-current="true">Work</a>
+      <a href="https://www.rileyinks.com/writing">Writing</a>
+      <a href="https://www.rileyinks.com/resume">Resume</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <iframe src="joint.html#full" title="Inside a robot joint: interactive 3D model"></iframe>
+</main>
+
+</body>
+</html>

@@ -63,6 +63,13 @@
   }
   a.card:hover .go { text-decoration: underline; text-underline-offset: 3px; }
 
+  .card__pic {
+    display: block; width: calc(100% + 2 * var(--pad)); max-width: none; height: auto; aspect-ratio: 2 / 1; object-fit: cover;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) var(--s-5);
+    border-radius: calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px) 0 0;
+    --pad: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
   /* In-development cards: same family, visibly not yet open */
   .card--soon { background: var(--surface); border-style: dashed; border-width: 2px; }
   .card--soon h2, .card--soon h2 em { color: var(--ink-soft); }
@@ -109,6 +116,18 @@
         measurement that proved $50M+ of impact in the language of the business.
       </p>
       <span class="go">Explore Learning Engineering →</span>
+    </a>
+
+    <a class="card" href="robot-joint/">
+      <img class="card__pic" src="robot-joint/card.jpg" width="1200" height="600" alt="A robot joint pulled apart into its motor, gears and bearings">
+      <span class="tag">Interactive 3D model</span>
+      <h2>Inside a <em>Robot Joint</em></h2>
+      <p>
+        An open-source robot joint that comes apart into 18 labeled parts, with
+        the motor and gears running. Based on OpenTorque v2 by Gabrael Levine,
+        CC BY-SA 4.0.
+      </p>
+      <span class="go">Take It Apart →</span>
     </a>
 
     <div class="card card--soon">
@@ -161,8 +180,8 @@
   </div>
 
   <p class="foot">
-    Every visual in these pieces is drawn from scratch, and published figures are
-    limited to those already public. <a href="https://www.rileyinks.com/">rileyinks.com</a>
+    Visuals are drawn from scratch unless a piece credits its source, and published
+    figures are limited to those already public. <a href="https://www.rileyinks.com/">rileyinks.com</a>
   </p>
 </main>
 
